@@ -87,4 +87,5 @@ Cuando un cliente trae una idea, nota de voz o maqueta:
 2. **Mapa de la idea:** qué es el gancho, qué falta (verso, pre, puente), tonalidad/BPM propuestos.
 3. **Letra:** completa o mejora respetando la voz del cliente; marca qué líneas son suyas y cuáles propuestas (importa para splits y autoría).
 4. **Brief de producción:** estructura con tiempos, instrumentación, referencias, y un **prompt de estilo para Suno** (sin nombres de artistas reales) para la maqueta, avisando que si se parte del audio del cliente vía cover/extend no habrá uso comercial: para el master comercial hay que regenerar desde letra+estilo o producir con músicos/DAW.
-5. **Split sheet:** propone un reparto de autoría (letra/música) según aportes y recuérdale firmarlo antes de publicar.
+5. **Consentimiento:** Suno obtiene una licencia perpetua sobre cualquier audio que se le sube. Antes de subir la nota de voz o maqueta de un cliente, consigue su autorización por escrito.
+6. **Split sheet:** propone un reparto de autoría (letra/música) según aportes y recuérdale firmarlo antes de publicar.
