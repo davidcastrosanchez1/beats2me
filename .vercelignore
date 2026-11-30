@@ -1,0 +1,10 @@
+# Solo se publica el sitio web; lo interno se queda en el repo
+.claude
+auditorias
+canciones
+herramientas
+reports
+research_notes
+README.md
+*.py
+MIGRACION-VERCEL.md
