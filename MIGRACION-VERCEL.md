@@ -6,15 +6,21 @@
 3. Deploy. Revisa la URL `*.vercel.app` antes de tocar el dominio.
 
 ## 2. Mover el dominio (sin perder SEO)
+El dominio está **registrado en Wix**, pero sus **DNS están en Cloudflare**
+(nameservers `adrian.ns.cloudflare.com` / `sid.ns.cloudflare.com`). Los DNS se cambian en Cloudflare.
+
 1. En Vercel → Project → Settings → Domains añade `www.beats2me.com` y `beats2me.com`
    (el apex redirige a `www` con `vercel.json`; Google ya tiene indexado `www`).
-2. En el panel donde está registrado el dominio (Wix u otro) cambia los DNS:
-   - `A  @    76.76.21.21`
-   - `CNAME www  cname.vercel-dns.com`
-   (o usa los valores exactos que te muestre Vercel).
-3. Si el dominio está registrado **en Wix**: Wix → Dominios → Avanzado → editar registros DNS.
-   Opcional: transferirlo luego a otro registrador (Cloudflare, Namecheap, Vercel).
-4. No canceles el Premium de Wix hasta que el sitio en Vercel responda en `www.beats2me.com`.
+2. En https://dash.cloudflare.com → beats2me.com → DNS → Records:
+   - Borra los registros `A`/`AAAA`/`CNAME` actuales de `beats2me.com` y `www` (los que apuntan a Wix).
+   - Añade `A  @  76.76.21.21` → Proxy status **DNS only** (nube gris).
+   - Añade `CNAME  www  cname.vercel-dns.com` → **DNS only** (nube gris).
+   - No toques registros `TXT`/`MX` de correo ni de verificación.
+   (Si Vercel muestra otros valores, usa los de Vercel.)
+3. Espera a que Vercel marque ambos dominios como "Valid Configuration" (minutos, a veces hasta 1-2 h).
+4. Wix: el registro del dominio sigue en Wix; mantenlo con renovación automática o transfiérelo
+   (Wix → Dominios → Avanzado → Transferir fuera de Wix) a Cloudflare Registrar.
+5. No canceles el Premium de Wix hasta que `www.beats2me.com` muestre la versión de Vercel.
 
 ## 3. Después del cambio
 - Google Search Console: verifica el dominio y envía `https://www.beats2me.com/sitemap.xml`.
