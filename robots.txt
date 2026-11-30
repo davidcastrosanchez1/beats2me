@@ -1,0 +1,27 @@
+# Beats2me — robots.txt
+# Abierto a buscadores y a motores de respuesta IA (GEO):
+# Google, Bing, ChatGPT Search, Perplexity, Claude, Gemini, Copilot, Apple.
+
+User-agent: *
+Allow: /
+
+# Buscadores / asistentes IA que citan fuentes
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+
+# Bots de scraping sin beneficio de visibilidad
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://www.beats2me.com/sitemap.xml
