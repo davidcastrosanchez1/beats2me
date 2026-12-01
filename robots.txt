@@ -4,6 +4,8 @@
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /escuchar
 
 # Buscadores / asistentes IA que citan fuentes
 User-agent: OAI-SearchBot
@@ -19,6 +21,8 @@ User-agent: Applebot
 User-agent: Applebot-Extended
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /escuchar
 
 # Bots de scraping sin beneficio de visibilidad
 User-agent: Bytespider
