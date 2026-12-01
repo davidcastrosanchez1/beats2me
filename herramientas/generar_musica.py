@@ -21,7 +21,7 @@ CANCIONES = [
         "portada": "/assets/covers/el-pura-vida-se-siente.jpg",
         "spotify": "3cG5fb2ihT2s3eNgci54r3",
         "youtube": "lHrfB8QlJGI",
-        "descripcion": "Una canción que convierte una identidad colectiva en una experiencia llena de energía, emoción y pertenencia. Celebra el espíritu «pura vida» con un sonido festivo y un videoclip oficial.",
+        "descripcion": "Una canción que convierte una identidad colectiva en una experiencia llena de energía, emoción y pertenencia. Disponible en Spotify y con videoclip oficial en YouTube.",
         "resumen": "Canción de Beats2me sobre el espíritu «pura vida», con videoclip oficial en YouTube.",
     },
     {
@@ -132,7 +132,7 @@ FOOT = """  </main>
 </html>
 """
 
-ORG = {"@type": "MusicGroup", "@id": f"{SITE}/#artist", "name": "Beats2me", "url": f"{SITE}/"}
+ORG = {"@type": "MusicGroup", "@id": f"{SITE}/#artist", "name": "Beats2me", "url": f"{SITE}/", "sameAs": ["https://open.spotify.com/artist/4IpmqgkxqqO1cE5fhNRosH", "https://www.youtube.com/@Beats2me", "https://www.instagram.com/beats2me/"]}
 
 
 def ld(obj):

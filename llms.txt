@@ -1,6 +1,6 @@
 # Beats2me
 
-> Beats2me es un estudio creativo de música: composición, producción musical, dirección artística y música para marcas (jingles, canciones de campaña e identidad sonora). Lema: "We don't produce songs. We create emotions." Sitio: https://www.beats2me.com — Contacto: david@beats2me.com
+> Beats2me es un estudio boutique de producción musical especializado en canciones personalizadas, jingles, soundtracks y marcas sonoras únicas: composición, producción musical, dirección artística y música para marcas. Lema: "We don't produce songs. We create emotions." Sitio: https://www.beats2me.com — Contacto: david@beats2me.com
 
 ## Servicios
 - Composición musical: letra, melodía, armonía y concepto construidos alrededor de una emoción real.
@@ -29,3 +29,4 @@ Página de música: https://www.beats2me.com/musica
 - [English version](https://www.beats2me.com/en)
 - [Instagram](https://www.instagram.com/beats2me/)
 - [YouTube](https://www.youtube.com/@Beats2me)
+- [Spotify](https://open.spotify.com/artist/4IpmqgkxqqO1cE5fhNRosH)

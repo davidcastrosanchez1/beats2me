@@ -56,7 +56,7 @@
         "@id": "https://www.beats2me.com/#org",
         "name": "Beats2me",
         "slogan": "We don't produce songs. We create emotions.",
-        "description": "Music studio for songwriting, music production, artist direction and music for brands (jingles, campaign songs and sonic identity).",
+        "description": "Boutique music production studio specialized in custom songs, jingles, soundtracks and unique sonic brands. Songwriting, production, artist direction and music for brands.",
         "url": "https://www.beats2me.com/",
         "logo": "https://www.beats2me.com/assets/beats2me-logo.png",
         "image": "https://www.beats2me.com/assets/og-image.png",
@@ -72,7 +72,8 @@
         ],
         "sameAs": [
           "https://www.instagram.com/beats2me/",
-          "https://www.youtube.com/@Beats2me"
+          "https://www.youtube.com/@Beats2me",
+          "https://open.spotify.com/artist/4IpmqgkxqqO1cE5fhNRosH"
         ],
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
@@ -120,7 +121,8 @@
         "url": "https://www.beats2me.com/",
         "sameAs": [
           "https://www.youtube.com/@Beats2me",
-          "https://www.instagram.com/beats2me/"
+          "https://www.instagram.com/beats2me/",
+          "https://open.spotify.com/artist/4IpmqgkxqqO1cE5fhNRosH"
         ],
         "track": [
           {
@@ -505,6 +507,12 @@ img{max-width:100%;height:auto}
 .faq-item summary::after{content:"+";color:var(--gold);font-size:1.3rem;line-height:1}
 .faq-item[open] summary::after{content:"–"}
 .faq-item p{color:#b9b4ab;margin:14px 0 0}
+.about-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.about-pillars div{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:22px}
+.about-pillars strong{display:block;font-family:"Space Grotesk";font-size:1.15rem;margin-bottom:6px;color:var(--gold-soft)}
+.about-pillars p{color:#b9b4ab;margin:0}
+.about-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+@media(max-width:760px){.about-pillars{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -840,6 +848,28 @@ img{max-width:100%;height:auto}
       </div>
     </section>
 
+    <section class="section about-section" id="sobre" aria-labelledby="about-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <span class="eyebrow">ABOUT BEATS2ME</span>
+            <h2 id="about-title">A boutique music production studio.</h2>
+          </div>
+          <p>Beats2me is a boutique music production studio specialized in custom songs, jingles, soundtracks and unique sonic brands. We turn ideas, emotions and messages into professional, made-to-measure music.</p>
+        </div>
+        <div class="about-pillars reveal">
+          <div><strong>Premium sound</strong><p>Songwriting, production, mixing and mastering at professional quality.</p></div>
+          <div><strong>Fast delivery</strong><p>A clear five-stage process, from idea to final song.</p></div>
+          <div><strong>Limitless creativity</strong><p>Custom songs, jingles, soundtracks and sonic brands.</p></div>
+        </div>
+        <div class="about-links reveal">
+          <a class="button button-ghost" href="/musica">Listen to our music →</a>
+          <a class="button button-ghost" href="https://open.spotify.com/artist/4IpmqgkxqqO1cE5fhNRosH" target="_blank" rel="noopener">Beats2me on Spotify ↗</a>
+          <a class="button button-ghost" href="https://www.youtube.com/@Beats2me" target="_blank" rel="noopener">YouTube ↗</a>
+        </div>
+      </div>
+    </section>
+
     <section class="quote-section">
       <div class="container quote-inner reveal">
         <span>"</span>
@@ -900,6 +930,7 @@ img{max-width:100%;height:auto}
             <a href="mailto:David@beats2me.com">David@beats2me.com ↗</a>
             <a href="https://www.instagram.com/beats2me/" target="_blank" rel="noopener">Instagram ↗</a>
             <a href="https://www.youtube.com/@Beats2me" target="_blank" rel="noopener">YouTube ↗</a>
+            <a href="https://open.spotify.com/artist/4IpmqgkxqqO1cE5fhNRosH" target="_blank" rel="noopener">Spotify ↗</a>
           </div>
         </div>
 
