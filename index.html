@@ -8,6 +8,7 @@
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <link rel="canonical" href="https://www.beats2me.com/">
   <link rel="alternate" hreflang="es" href="https://www.beats2me.com/">
+  <link rel="alternate" hreflang="en" href="https://www.beats2me.com/en">
   <link rel="alternate" hreflang="x-default" href="https://www.beats2me.com/">
   <meta name="theme-color" content="#080808">
   <meta name="author" content="Beats2me">
@@ -38,11 +39,19 @@
         "@id": "https://www.beats2me.com/#website",
         "url": "https://www.beats2me.com/",
         "name": "Beats2me",
-        "inLanguage": "es",
-        "publisher": {"@id": "https://www.beats2me.com/#org"}
+        "inLanguage": [
+          "es",
+          "en"
+        ],
+        "publisher": {
+          "@id": "https://www.beats2me.com/#org"
+        }
       },
       {
-        "@type": ["Organization", "ProfessionalService"],
+        "@type": [
+          "Organization",
+          "ProfessionalService"
+        ],
         "@id": "https://www.beats2me.com/#org",
         "name": "Beats2me",
         "slogan": "We don't produce songs. We create emotions.",
@@ -51,9 +60,15 @@
         "logo": "https://www.beats2me.com/assets/beats2me-logo.png",
         "image": "https://www.beats2me.com/assets/og-image.png",
         "email": "david@beats2me.com",
-        "address": {"@type": "PostalAddress", "addressCountry": "CR"},
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "CR"
+        },
         "areaServed": "Worldwide",
-        "knowsLanguage": ["es", "en"],
+        "knowsLanguage": [
+          "es",
+          "en"
+        ],
         "sameAs": [
           "https://www.instagram.com/beats2me/",
           "https://www.youtube.com/@Beats2me"
@@ -62,10 +77,38 @@
           "@type": "OfferCatalog",
           "name": "Servicios musicales",
           "itemListElement": [
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Composición musical", "description": "Letra, melodía, armonía y concepto construidos alrededor de una emoción real."}},
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Producción musical", "description": "Arreglos, grabación, dirección vocal, mezcla y master con una visión integrada."}},
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Dirección artística", "description": "Co-creación y acompañamiento para definir una identidad artística coherente y auténtica."}},
-            {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Música para marcas", "description": "Jingles, canciones, campañas e identidades sonoras diseñadas para ser recordadas."}}
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Composición musical",
+                "description": "Letra, melodía, armonía y concepto construidos alrededor de una emoción real."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Producción musical",
+                "description": "Arreglos, grabación, dirección vocal, mezcla y master con una visión integrada."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Dirección artística",
+                "description": "Co-creación y acompañamiento para definir una identidad artística coherente y auténtica."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Música para marcas",
+                "description": "Jingles, canciones, campañas e identidades sonoras diseñadas para ser recordadas."
+              }
+            }
           ]
         }
       },
@@ -74,24 +117,106 @@
         "@id": "https://www.beats2me.com/#artist",
         "name": "Beats2me",
         "url": "https://www.beats2me.com/",
-        "sameAs": ["https://www.youtube.com/@Beats2me", "https://www.instagram.com/beats2me/"],
+        "sameAs": [
+          "https://www.youtube.com/@Beats2me",
+          "https://www.instagram.com/beats2me/"
+        ],
         "track": [
-          {"@type": "MusicRecording", "name": "El Pura Vida Se Siente", "byArtist": {"@id": "https://www.beats2me.com/#artist"}, "url": "https://open.spotify.com/track/3cG5fb2ihT2s3eNgci54r3", "sameAs": "https://www.youtube.com/watch?v=lHrfB8QlJGI"},
-          {"@type": "MusicRecording", "name": "Ya es Navidad", "byArtist": {"@id": "https://www.beats2me.com/#artist"}, "url": "https://open.spotify.com/track/4fgOSX1wzWY97jx2caXa1t"},
-          {"@type": "MusicRecording", "name": "Celebremos", "byArtist": {"@id": "https://www.beats2me.com/#artist"}, "url": "https://open.spotify.com/track/73xtj3WPtL1B071eDmQaYb"}
-        ]
+          {
+            "@id": "https://www.beats2me.com/musica/el-pura-vida-se-siente#recording",
+            "@type": "MusicRecording",
+            "name": "El Pura Vida Se Siente",
+            "url": "https://www.beats2me.com/musica/el-pura-vida-se-siente",
+            "datePublished": "2025-11-16"
+          },
+          {
+            "@id": "https://www.beats2me.com/musica/ya-es-navidad#recording",
+            "@type": "MusicRecording",
+            "name": "Ya es Navidad",
+            "url": "https://www.beats2me.com/musica/ya-es-navidad",
+            "datePublished": "2025-12-03"
+          },
+          {
+            "@id": "https://www.beats2me.com/musica/celebremos#recording",
+            "@type": "MusicRecording",
+            "name": "Celebremos",
+            "url": "https://www.beats2me.com/musica/celebremos",
+            "datePublished": "2026-10-28"
+          },
+          {
+            "@id": "https://www.beats2me.com/musica/luz#recording",
+            "@type": "MusicRecording",
+            "name": "Luz",
+            "url": "https://www.beats2me.com/musica/luz",
+            "datePublished": "2026-10-28"
+          }
+        ],
+        "album": {
+          "@type": "MusicAlbum",
+          "name": "Luz de la navidad",
+          "url": "https://open.spotify.com/album/6lCHTOlkbZyQ19RBvdiQqm"
+        }
       },
       {
         "@type": "FAQPage",
         "@id": "https://www.beats2me.com/#faq",
         "mainEntity": [
-          {"@type": "Question", "name": "¿Qué es Beats2me?", "acceptedAnswer": {"@type": "Answer", "text": "Beats2me es un estudio creativo de música que compone, produce y dirige canciones originales para artistas, historias y marcas. Su filosofía: «We don't produce songs. We create emotions.»"}},
-          {"@type": "Question", "name": "¿Qué servicios musicales ofrece Beats2me?", "acceptedAnswer": {"@type": "Answer", "text": "Composición musical (letra, melodía y armonía), producción completa (arreglos, grabación, dirección vocal, mezcla y master), dirección y co-creación artística, música para marcas (jingles, canciones de campaña e identidad sonora) y licencia de canciones."}},
-          {"@type": "Question", "name": "¿Cómo es el proceso para crear una canción con Beats2me?", "acceptedAnswer": {"@type": "Answer", "text": "Son cinco etapas: 1) Idea: escuchamos la historia y la intención del proyecto; 2) Writing: desarrollamos letra, melodía y concepto; 3) Production: definimos sonido, arreglos e identidad musical; 4) Recording: grabamos voces e instrumentos con dirección artística; 5) Release: mezclamos, masterizamos y entregamos el proyecto final."}},
-          {"@type": "Question", "name": "¿Beats2me crea jingles y música para marcas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Diseñamos jingles, canciones, campañas e identidades sonoras para lanzamientos, plataformas y contenido, pensadas para que tu marca sea recordada."}},
-          {"@type": "Question", "name": "¿Puedo llevar solo una idea, una letra o una maqueta?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Puedes empezar con una idea, una letra, una maqueta o incluso un tarareo. Te acompañamos desde la idea en bruto hasta el sonido final."}},
-          {"@type": "Question", "name": "¿Qué canciones ha publicado Beats2me?", "acceptedAnswer": {"@type": "Answer", "text": "Entre sus lanzamientos están «El Pura Vida Se Siente» (videoclip oficial en YouTube y Spotify), «Ya es Navidad» y «Celebremos», disponibles en Spotify."}},
-          {"@type": "Question", "name": "¿Cómo contacto a Beats2me para un proyecto?", "acceptedAnswer": {"@type": "Answer", "text": "Escribe a david@beats2me.com o usa el formulario de contacto de esta página indicando qué quieres crear, para quién y qué emoción buscas. También puedes escribir por Instagram (@beats2me)."}}
+          {
+            "@type": "Question",
+            "name": "¿Qué es Beats2me?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Beats2me es un estudio creativo de música que compone, produce y dirige canciones originales para artistas, historias y marcas. Su filosofía: «We don't produce songs. We create emotions.»"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué servicios musicales ofrece Beats2me?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Composición musical (letra, melodía y armonía), producción completa (arreglos, grabación, dirección vocal, mezcla y master), dirección y co-creación artística, música para marcas (jingles, canciones de campaña e identidad sonora) y licencia de canciones."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo es el proceso para crear una canción con Beats2me?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Son cinco etapas: 1) Idea: escuchamos la historia y la intención del proyecto; 2) Writing: desarrollamos letra, melodía y concepto; 3) Production: definimos sonido, arreglos e identidad musical; 4) Recording: grabamos voces e instrumentos con dirección artística; 5) Release: mezclamos, masterizamos y entregamos el proyecto final."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Beats2me crea jingles y música para marcas?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Diseñamos jingles, canciones, campañas e identidades sonoras para lanzamientos, plataformas y contenido, pensadas para que tu marca sea recordada."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Puedo llevar solo una idea, una letra o una maqueta?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Puedes empezar con una idea, una letra, una maqueta o incluso un tarareo. Te acompañamos desde la idea en bruto hasta el sonido final."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué canciones ha publicado Beats2me?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Entre sus lanzamientos están «El Pura Vida Se Siente» (videoclip oficial en YouTube y Spotify), «Ya es Navidad» y el álbum navideño «Luz de la navidad», con «Celebremos» y «Luz». Todas están en beats2me.com/musica y en Spotify."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo contacto a Beats2me para un proyecto?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Escribe a david@beats2me.com o usa el formulario de contacto de esta página indicando qué quieres crear, para quién y qué emoción buscas. También puedes escribir por Instagram (@beats2me)."
+            }
+          }
         ]
       }
     ]
@@ -235,6 +360,8 @@ button,input,textarea,select{font:inherit}
 .track-play{width:40px;height:40px;border-radius:50%;border:1px solid rgba(215,166,72,.35);background:transparent;color:var(--gold);cursor:pointer}
 .track-info{display:grid}
 .track-info strong{font-family:"Space Grotesk"}
+.track-info a:hover{color:var(--gold-soft)}
+.music-more{margin-top:28px}
 .track-info span,.track-platform{font-size:.63rem;color:#817b72}
 .track-wave{height:28px;display:flex;align-items:center;gap:4px}
 .track-wave i{width:3px;border-radius:3px;background:#7e766a;height:30%}
@@ -395,10 +522,11 @@ img{max-width:100%;height:auto}
       <nav class="nav-links" aria-label="Navegación principal">
         <a href="#manifiesto">Manifiesto</a>
         <a href="#servicios">Servicios</a>
-        <a href="#musica">Música</a>
+        <a href="/musica">Música</a>
         <a href="#proceso">Proceso</a>
         <a href="#faq">FAQ</a>
         <a href="#contacto">Contacto</a>
+        <a href="/en" hreflang="en" lang="en" aria-label="English version">EN</a>
         <a href="#contacto" class="nav-cta">Start a project</a>
       </nav>
     </div>
@@ -604,7 +732,7 @@ img{max-width:100%;height:auto}
               <div class="track-number">01</div>
               <button class="track-play" data-url="https://open.spotify.com/track/4fgOSX1wzWY97jx2caXa1t" aria-label="Abrir Ya es Navidad">▶</button>
               <div class="track-info">
-                <strong>Ya es Navidad</strong>
+                <strong><a href="/musica/ya-es-navidad">Ya es Navidad</a></strong>
                 <span>Beats2me · Spotify Release</span>
               </div>
               <div class="track-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -616,7 +744,7 @@ img{max-width:100%;height:auto}
               <div class="track-number">02</div>
               <button class="track-play" data-url="https://www.youtube.com/watch?v=lHrfB8QlJGI" aria-label="Abrir El Pura Vida Se Siente">▶</button>
               <div class="track-info">
-                <strong>El Pura Vida Se Siente</strong>
+                <strong><a href="/musica/el-pura-vida-se-siente">El Pura Vida Se Siente</a></strong>
                 <span>Beats2me · Official Video</span>
               </div>
               <div class="track-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -628,14 +756,27 @@ img{max-width:100%;height:auto}
               <div class="track-number">03</div>
               <button class="track-play" data-url="https://open.spotify.com/track/73xtj3WPtL1B071eDmQaYb" aria-label="Abrir Celebremos">▶</button>
               <div class="track-info">
-                <strong>Celebremos</strong>
+                <strong><a href="/musica/celebremos">Celebremos</a></strong>
                 <span>Beats2me · Luz de la navidad</span>
               </div>
               <div class="track-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <div class="track-platform">SPOTIFY</div>
               <a href="https://open.spotify.com/track/73xtj3WPtL1B071eDmQaYb" target="_blank" rel="noopener">↗</a>
             </article>
+
+            <article class="track reveal">
+              <div class="track-number">04</div>
+              <button class="track-play" data-url="https://open.spotify.com/track/0txpCBRl6PWA7MYMX1EC06" aria-label="Abrir Luz">▶</button>
+              <div class="track-info">
+                <strong><a href="/musica/luz">Luz</a></strong>
+                <span>Beats2me · Luz de la navidad</span>
+              </div>
+              <div class="track-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="track-platform">SPOTIFY</div>
+              <a href="https://open.spotify.com/track/0txpCBRl6PWA7MYMX1EC06" target="_blank" rel="noopener">↗</a>
+            </article>
           </div>
+          <p class="music-more"><a class="button button-ghost" href="/musica">Ver toda la música →</a></p>
         </div>
       </div>
     </section>
@@ -737,7 +878,7 @@ img{max-width:100%;height:auto}
           </details>
           <details class="faq-item reveal">
             <summary>¿Qué canciones ha publicado Beats2me?</summary>
-            <p>Entre sus lanzamientos están «El Pura Vida Se Siente» (videoclip oficial en YouTube y Spotify), «Ya es Navidad» y «Celebremos», disponibles en Spotify.</p>
+            <p>Entre sus lanzamientos están «El Pura Vida Se Siente» (videoclip oficial en YouTube y Spotify), «Ya es Navidad» y el álbum navideño «Luz de la navidad», con «Celebremos» y «Luz». Todas están en beats2me.com/musica y en Spotify.</p>
           </details>
           <details class="faq-item reveal">
             <summary>¿Cómo contacto a Beats2me para un proyecto?</summary>
