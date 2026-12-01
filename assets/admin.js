@@ -186,9 +186,9 @@
   $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.currentTarget;
-    // Usuario sin @ (p. ej. "david") = cuenta de administrador david@admin.beats2me.com
+    // Usuario sin @ (p. ej. "david") = cuenta de administrador david@beats2me.com
     const id = f.email.value.trim().toLowerCase();
-    const email = id.includes('@') ? id : `${id}@admin.beats2me.com`;
+    const email = id.includes('@') ? id : `${id}@beats2me.com`;
     const { error } = await sb.auth.signInWithPassword({ email, password: f.password.value });
     if (error) return msg('loginMsg', 'Usuario o contraseña incorrectos.', false);
     f.password.value = '';
