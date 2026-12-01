@@ -19,6 +19,17 @@
   }
   function msg(id, text, ok) { $(id).textContent = text; $(id).className = `status-msg ${ok ? 'ok' : 'err'}`; }
 
+  const SHORT_HELP = 'Ese es un enlace corto (on.soundcloud.com) y el reproductor no lo acepta. Ábrelo en Safari, espera a que cargue la canción y copia la dirección completa de la barra (soundcloud.com/…/s-XXXX).';
+  function cleanSC(raw) {
+    let u;
+    try { u = new URL(String(raw || '').trim()); } catch (e) { return { err: 'Pega un enlace de soundcloud.com' }; }
+    if (u.hostname === 'on.soundcloud.com') return { err: SHORT_HELP };
+    if (u.hostname === 'm.soundcloud.com' || u.hostname === 'www.soundcloud.com') u.hostname = 'soundcloud.com';
+    if (u.hostname !== 'soundcloud.com' || u.pathname.split('/').filter(Boolean).length < 2) return { err: 'Pega el enlace de una canción de soundcloud.com' };
+    const secret = u.searchParams.get('secret_token');
+    return { url: 'https://soundcloud.com' + u.pathname.replace(/\/$/, '') + (secret ? '?secret_token=' + encodeURIComponent(secret) : '') };
+  }
+
   async function boot() {
     const { data: { session } } = await sb.auth.getSession();
     $('logoutBtn').classList.toggle('hidden', !session);
@@ -85,6 +96,7 @@
       if (v.notes) card.append(el('p', { class: 'notes' }, v.notes));
       const a = el('a', { href: v.soundcloud_url, target: '_blank', rel: 'noopener' }, 'Abrir en SoundCloud ↗');
       card.append(a);
+      if (/^https:\/\/on\.soundcloud\.com\//.test(v.soundcloud_url)) card.append(el('p', { class: 'status-msg err' }, '⚠️ ' + SHORT_HELP + ' Usa «Cambiar enlace».'));
 
       const plays = v.plays || [];
       const stats = el('div', { class: 'stats', style: 'margin:12px 0' });
@@ -128,7 +140,17 @@
         if (!confirm(`¿Borrar «${v.label}» con sus comentarios? (La canción sigue en SoundCloud)`)) return;
         await sb.from('versions').delete().eq('id', v.id); await refresh();
       });
-      actions.append(reset, del);
+      const edit = el('button', { class: 'btn btn-ghost', type: 'button' }, 'Cambiar enlace');
+      edit.addEventListener('click', async () => {
+        const raw = prompt('Pega el enlace completo de SoundCloud (soundcloud.com/…/s-XXXX):', v.soundcloud_url);
+        if (raw == null) return;
+        const c = cleanSC(raw);
+        if (c.err) return alert(c.err);
+        const { error } = await sb.from('versions').update({ soundcloud_url: c.url }).eq('id', v.id);
+        if (error) return alert(error.message);
+        await refresh();
+      });
+      actions.append(edit, reset, del);
       card.append(actions);
       box.append(card);
     });
@@ -169,9 +191,9 @@
   $('versionForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.currentTarget;
-    const url = f.url.value.trim();
-    if (!/^https:\/\/(on\.)?soundcloud\.com\//.test(url)) return msg('versionMsg', 'Pega un enlace de soundcloud.com', false);
-    const { error } = await sb.from('versions').insert({ project_id: current.id, label: f.label.value.trim(), soundcloud_url: url, notes: f.notes.value.trim() || null });
+    const c = cleanSC(f.url.value);
+    if (c.err) return msg('versionMsg', c.err, false);
+    const { error } = await sb.from('versions').insert({ project_id: current.id, label: f.label.value.trim(), soundcloud_url: c.url, notes: f.notes.value.trim() || null });
     if (error) return msg('versionMsg', error.message, false);
     f.reset();
     msg('versionMsg', 'Versión añadida ✓', true);
