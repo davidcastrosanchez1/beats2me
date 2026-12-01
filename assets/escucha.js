@@ -17,7 +17,7 @@
       uploaded: d => `Subida el ${d}`, confirmApprove: '¿Aprobar esta versión?',
       needChanges: 'Escribe en el comentario qué cambios quieres y vuelve a pulsar «Pedir cambios».',
       done: '¡Gracias! Beats2me ya recibió tu respuesta.', noVersions: 'Todavía no hay canciones en este proyecto.',
-      you: 'Cliente', b2m: 'Beats2me'
+      you: 'Cliente', b2m: 'Beats2me', openSC: 'Escucha esta versión directamente en SoundCloud:'
     },
     en: {
       private: 'Private listening', loading: 'Loading…', nfTitle: 'Link not available',
@@ -31,7 +31,7 @@
       uploaded: d => `Uploaded ${d}`, confirmApprove: 'Approve this version?',
       needChanges: 'Write the changes you want in the comment box, then press “Request changes” again.',
       done: 'Thank you! Beats2me received your answer.', noVersions: 'There are no songs in this project yet.',
-      you: 'Client', b2m: 'Beats2me'
+      you: 'Client', b2m: 'Beats2me', openSC: 'Listen to this version directly on SoundCloud:'
     }
   }[lang];
 
@@ -116,6 +116,13 @@
     $('vStatus').className = `badge ${v.status}`;
     $('vDate').textContent = T.uploaded(fmtDate(v.created_at));
     $('vNotes').textContent = v.notes || '';
+    if (/^https:\/\/on\.soundcloud\.com\//.test(v.url)) {
+      const box = el('div', { class: 'card', style: 'text-align:center' });
+      box.append(el('p', { class: 'muted' }, T.openSC), el('a', { class: 'btn btn-gold', href: v.url, target: '_blank', rel: 'noopener' }, 'SoundCloud ↗'));
+      $('playerBox').replaceChildren(box);
+      updateTimeLabel(); renderComments();
+      return;
+    }
     const src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(v.url) +
       '&color=%23d7a648&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&sharing=false&buying=false&download=false';
     const iframe = el('iframe', { class: 'player', src, title: v.label, allow: 'autoplay; encrypted-media', loading: 'lazy' });
