@@ -116,6 +116,7 @@ HEAD = """<!doctype html>
       <nav aria-label="Navegación principal">
         <a href="/es#servicios">Servicios</a>
         <a href="/musica">Música</a>
+        <a href="/portal">Portal</a>
         <a href="/" hreflang="en" lang="en">EN</a>
         <a href="/es#contacto" class="nav-cta">Empieza un proyecto</a>
       </nav>

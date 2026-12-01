@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Portal Beats2me</title>
+  <meta name="description" content="Portal privado de Beats2me para escuchar, comentar y aprobar tus canciones.">
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/escucha.css?v=cfb9408308">
+  <style>
+    .portal-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:28px}
+    .portal-grid .card{margin:0;display:grid;gap:12px;align-content:start}
+    .portal-grid h2{margin:0;font-size:1.5rem}
+    .lead{color:#cfc9bf;max-width:640px}
+    @media(max-width:760px){.portal-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a href="/" aria-label="Beats2me"><img src="/assets/beats2me-logo.png" width="1042" height="501" alt="Beats2me"></a>
+      <a href="/" id="homeLink" style="font-size:.8rem;font-weight:800;text-decoration:none">← beats2me.com</a>
+    </header>
+    <main>
+      <span class="eyebrow" style="display:block;margin-top:32px" data-t="eyebrow">Portal Beats2me</span>
+      <h1 data-t="title">Tu música, en un solo lugar.</h1>
+      <p class="lead" data-t="lead">Escucha las versiones de tu canción, deja comentarios en el segundo exacto y aprueba la versión final.</p>
+
+      <div class="portal-grid">
+        <section class="card">
+          <h2 data-t="clientTitle">Soy cliente</h2>
+          <p class="muted" data-t="clientBody">Pega el enlace que te envió Beats2me o escribe tu código de acceso.</p>
+          <form class="grid" id="codeForm">
+            <label><span data-t="codeLabel">Enlace o código</span><input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="beats2me.com/escuchar/…"></label>
+            <button class="btn btn-gold" type="submit" data-t="enter">Entrar a mi proyecto →</button>
+            <p class="status-msg err" id="codeMsg" role="alert"></p>
+          </form>
+        </section>
+        <section class="card">
+          <h2>Beats2me</h2>
+          <p class="muted" data-t="adminBody">Acceso para el equipo: gestiona proyectos, versiones y comentarios.</p>
+          <a class="btn btn-ghost" href="/admin" data-t="adminBtn">Entrar al panel</a>
+          <p class="muted" style="margin:0;font-size:.85rem" data-t="newClient">¿Aún no tienes proyecto? <a href="/es#contacto">Cuéntanos tu idea</a>.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="foot">© Beats2me · <a href="/">beats2me.com</a></footer>
+  </div>
+  <script>
+  (function () {
+    const lang = (navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
+    const T = {
+      en: { eyebrow: 'Beats2me Portal', title: 'Your music, in one place.', lead: 'Listen to every version of your song, leave comments at the exact second and approve the final version.',
+        clientTitle: "I'm a client", clientBody: 'Paste the link Beats2me sent you or type your access code.', codeLabel: 'Link or code',
+        enter: 'Open my project →', adminBody: 'Team access: manage projects, versions and comments.', adminBtn: 'Open dashboard',
+        bad: 'That link or code doesn’t look right. Check the message Beats2me sent you.' },
+      es: { bad: 'Ese enlace o código no parece correcto. Revisa el mensaje que te envió Beats2me.' }
+    }[lang];
+    if (lang === 'en') {
+      document.documentElement.lang = 'en';
+      document.title = 'Beats2me Portal';
+      document.querySelectorAll('[data-t]').forEach(el => { if (T[el.dataset.t]) el.textContent = T[el.dataset.t]; });
+      const nc = document.querySelector('[data-t="newClient"]');
+      nc.textContent = 'No project yet? '; const a = document.createElement('a'); a.href = '/#contacto'; a.textContent = 'Tell us your idea'; nc.append(a, '.');
+    } else {
+      document.getElementById('homeLink').href = '/es';
+    }
+    document.getElementById('codeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const raw = e.currentTarget.code.value.trim();
+      const m = raw.match(/escuchar\/([\w-]{6,64})/) || raw.match(/^([\w-]{6,64})$/);
+      if (!m) { document.getElementById('codeMsg').textContent = T.bad; return; }
+      location.href = '/escuchar/' + encodeURIComponent(m[1]);
+    });
+  })();
+  </script>
+</body>
+</html>
