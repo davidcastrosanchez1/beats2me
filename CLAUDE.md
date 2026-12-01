@@ -10,5 +10,6 @@
 - Sitio estático servido por Vercel desde la raíz del repo (`vercel.json`).
 - Idiomas: `index.html` = portada en **inglés** (`/`, principal); `es/index.html` = versión **toda en español** (`/es`). Cualquier cambio de contenido se hace en ambas y se mantienen los `hreflang`.
 - Música: `musica.html` y `musica/*.html` (en español) se generan con `python3 herramientas/generar_musica.py`, que también regenera `sitemap.xml`.
-- Lo interno (`research_notes`, `reports`, `herramientas`, `canciones`, `auditorias`, `.claude`) no se publica: está en `.vercelignore`.
+- Formulario de contacto: `assets/contact-form.js` (compartido por `/` y `/es`). Guarda en la tabla `leads` de Supabase (`supabase/leads.sql`: la clave anon solo puede insertar). Si `SUPABASE_URL`/`SUPABASE_ANON_KEY` están vacíos o falla el envío, abre `mailto:`. Nunca poner la clave `service_role` en el sitio.
+- Lo interno (`research_notes`, `reports`, `herramientas`, `canciones`, `auditorias`, `supabase`, `.claude`) no se publica: está en `.vercelignore`.
 - Al cambiar contenido visible, mantener al día `sitemap.xml` (lastmod), `llms.txt` y el JSON-LD de `index.html`.

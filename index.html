@@ -513,6 +513,11 @@ img{max-width:100%;height:auto}
 .about-pillars p{color:#b9b4ab;margin:0}
 .about-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 @media(max-width:760px){.about-pillars{grid-template-columns:1fr}}
+.contact-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0;font-size:.85rem;font-weight:700}
+.form-status:empty{display:none}
+.form-status[data-state="ok"]{color:#9be29b}
+.form-status[data-state="error"]{color:#f0a36b}
   </style>
 </head>
 <body>
@@ -952,8 +957,10 @@ img{max-width:100%;height:auto}
 
           <label>Your idea<textarea name="message" rows="5" required placeholder="What you want to create, for whom and what emotion you are after..."></textarea></label>
 
+          <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
           <button class="button button-gold" type="submit">Send the project <span>↗</span></button>
-          <p>Your email app will open with the message ready.</p>
+          <p id="formHint">Your email app will open with the message ready.</p>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -1028,28 +1035,7 @@ document.querySelectorAll('.magnetic').forEach(button => {
     button.style.transform = '';
   });
 });
-
-document.getElementById('contactForm').addEventListener('submit', event => {
-  event.preventDefault();
-
-  const data = new FormData(event.currentTarget);
-  const subject = encodeURIComponent(`New Beats2me project: ${data.get('project')}`);
-  const body = encodeURIComponent(
-`Hi Beats2me,
-
-My name is ${data.get('name')}.
-Email: ${data.get('email')}
-Project: ${data.get('project')}
-
-My idea:
-${data.get('message')}
-
-I would like to talk about next steps.`
-  );
-
-  window.location.href =
-    `mailto:David@beats2me.com?subject=${subject}&body=${body}`;
-});
   </script>
+  <script src="/assets/contact-form.js" defer></script>
 </body>
 </html>

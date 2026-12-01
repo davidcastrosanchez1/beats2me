@@ -511,6 +511,11 @@ img{max-width:100%;height:auto}
 .about-pillars p{color:#b9b4ab;margin:0}
 .about-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 @media(max-width:760px){.about-pillars{grid-template-columns:1fr}}
+.contact-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-status{margin:0;font-size:.85rem;font-weight:700}
+.form-status:empty{display:none}
+.form-status[data-state="ok"]{color:#9be29b}
+.form-status[data-state="error"]{color:#f0a36b}
   </style>
 </head>
 <body>
@@ -950,8 +955,10 @@ img{max-width:100%;height:auto}
 
           <label>Tu idea<textarea name="message" rows="5" required placeholder="Qué quieres crear, para quién y qué emoción buscas..."></textarea></label>
 
+          <label class="hp" aria-hidden="true">Sitio web<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
           <button class="button button-gold" type="submit">Enviar el proyecto <span>↗</span></button>
-          <p>Se abrirá tu aplicación de correo con el mensaje listo.</p>
+          <p id="formHint">Se abrirá tu aplicación de correo con el mensaje listo.</p>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -1026,28 +1033,7 @@ document.querySelectorAll('.magnetic').forEach(button => {
     button.style.transform = '';
   });
 });
-
-document.getElementById('contactForm').addEventListener('submit', event => {
-  event.preventDefault();
-
-  const data = new FormData(event.currentTarget);
-  const subject = encodeURIComponent(`Nuevo proyecto Beats2me: ${data.get('project')}`);
-  const body = encodeURIComponent(
-`Hola Beats2me,
-
-Mi nombre es ${data.get('name')}.
-Correo: ${data.get('email')}
-Proyecto: ${data.get('project')}
-
-Mi idea:
-${data.get('message')}
-
-Me gustaría conversar sobre los siguientes pasos.`
-  );
-
-  window.location.href =
-    `mailto:David@beats2me.com?subject=${subject}&body=${body}`;
-});
   </script>
+  <script src="/assets/contact-form.js" defer></script>
 </body>
 </html>
