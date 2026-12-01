@@ -30,6 +30,15 @@
     return { url: 'https://soundcloud.com' + u.pathname.replace(/\/$/, '') + (secret ? '?secret_token=' + encodeURIComponent(secret) : '') };
   }
 
+  async function checkSC(url) {
+    try {
+      const r = await fetch('/api/soundcloud-resolve?url=' + encodeURIComponent(url));
+      if (r.ok) return null;
+      const j = await r.json().catch(() => ({}));
+      return 'SoundCloud: ' + (j.error || 'no se pudo leer la canción') + '. Revisa que el enlace sea de una canción tuya.';
+    } catch (e) { return null; }
+  }
+
   async function boot() {
     const { data: { session } } = await sb.auth.getSession();
     $('logoutBtn').classList.toggle('hidden', !session);
@@ -146,6 +155,8 @@
         if (raw == null) return;
         const c = cleanSC(raw);
         if (c.err) return alert(c.err);
+        const bad = await checkSC(c.url);
+        if (bad) return alert(bad);
         const { error } = await sb.from('versions').update({ soundcloud_url: c.url }).eq('id', v.id);
         if (error) return alert(error.message);
         await refresh();
@@ -193,6 +204,9 @@
     const f = e.currentTarget;
     const c = cleanSC(f.url.value);
     if (c.err) return msg('versionMsg', c.err, false);
+    msg('versionMsg', 'Comprobando enlace…', true);
+    const bad = await checkSC(c.url);
+    if (bad) return msg('versionMsg', bad, false);
     const { error } = await sb.from('versions').insert({ project_id: current.id, label: f.label.value.trim(), soundcloud_url: c.url, notes: f.notes.value.trim() || null });
     if (error) return msg('versionMsg', error.message, false);
     f.reset();
