@@ -214,6 +214,14 @@
           },
           {
             "@type": "Question",
+            "name": "How do I review and approve my song?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Through the Beats2me Portal: we send you a private link (no account needed) where you can listen to every version, leave comments at the exact second of the song and approve it or request changes with one tap."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "How do I contact Beats2me about a project?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -519,6 +527,35 @@ img{max-width:100%;height:auto}
 .form-status:empty{display:none}
 .form-status[data-state="ok"]{color:#9be29b}
 .form-status[data-state="error"]{color:#f0a36b}
+.portal-section{padding:120px 0;background:radial-gradient(circle at 15% 0,rgba(185,120,37,.16),transparent 45%),#0b0b0a;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.portal-steps{list-style:none;padding:0;margin:30px 0;display:grid;gap:18px;counter-reset:st}
+.portal-steps li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.portal-steps li::before{counter-increment:st;content:counter(st,decimal-leading-zero);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(215,166,72,.45);color:var(--gold);font-weight:800;font-size:.8rem}
+.portal-steps strong{display:block;font-family:"Space Grotesk";font-size:1.08rem}
+.portal-steps p{margin:2px 0 0;color:#a9a399;font-size:.92rem}
+.portal-perks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none}
+.portal-perks li{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.75rem;color:#d6d0c6;background:rgba(255,255,255,.03)}
+.portal-mock{border:1px solid rgba(215,166,72,.28);border-radius:26px;background:#121210;padding:24px;box-shadow:var(--shadow);position:relative}
+.mock-top{display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:#8d877e;letter-spacing:.12em;text-transform:uppercase}
+.mock-title{font-family:"Space Grotesk";font-size:1.6rem;margin:10px 0 14px;letter-spacing:-.03em}
+.mock-tabs{display:flex;gap:8px;margin-bottom:16px}
+.mock-tabs span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.72rem;font-weight:800}
+.mock-tabs span.on{background:linear-gradient(135deg,var(--gold-soft),var(--gold));color:#0a0907;border-color:transparent}
+.mock-wave{position:relative;height:70px;display:flex;align-items:center;gap:3px;padding:0 4px;border-radius:14px;background:#0a0a09;border:1px solid var(--line);overflow:hidden}
+.mock-wave i{flex:1;border-radius:2px;background:#5c564d}
+.mock-wave i.p{background:var(--gold)}
+.mock-pin{position:absolute;top:6px;transform:translateX(-50%);background:var(--gold-soft);color:#0a0907;border-radius:999px;padding:2px 7px;font-size:.62rem;font-weight:800}
+.mock-comments{display:grid;gap:10px;margin:16px 0}
+.mock-c{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#181715;font-size:.85rem}
+.mock-c b{font-size:.75rem}
+.mock-c em{font-style:normal;background:rgba(215,166,72,.16);color:var(--gold-soft);border-radius:999px;padding:1px 8px;font-size:.7rem;font-weight:800;margin:0 6px}
+.mock-actions{display:flex;gap:10px;flex-wrap:wrap}
+.mock-actions span{border-radius:999px;padding:9px 14px;font-size:.78rem;font-weight:800}
+.mock-ok{background:rgba(143,214,148,.15);color:#8fd694;border:1px solid rgba(143,214,148,.35)}
+.mock-ch{background:rgba(240,179,107,.12);color:#f0b36b;border:1px solid rgba(240,179,107,.35)}
+.mock-note{margin:14px 0 0;font-size:.68rem;color:#6f6a62;text-align:center}
+@media(max-width:900px){.portal-grid{grid-template-columns:1fr;gap:40px}.portal-section{padding:90px 0}}
   </style>
 </head>
 <body>
@@ -828,6 +865,39 @@ img{max-width:100%;height:auto}
       </div>
     </section>
 
+    <section class="portal-section" id="portal" aria-labelledby="portal-title">
+      <div class="container portal-grid">
+        <div class="reveal">
+          <span class="eyebrow">BEATS2ME PORTAL</span>
+          <h2 id="portal-title" style="font-family:'Space Grotesk',sans-serif;letter-spacing:-.05em;font-size:clamp(2.3rem,4.6vw,4.2rem);line-height:1;margin:14px 0 18px">Review your song like a pro, from any phone.</h2>
+          <p style="color:#b9b4ab;max-width:560px">Every project gets its own private page. No more audio files lost in WhatsApp chats: every version, every comment and your final approval live in one place.</p>
+          <ul class="portal-perks"><li>Private link</li><li>No account needed</li><li>Every version in one place</li><li>Comments at the exact second</li><li>Approve or request changes</li></ul>
+          <ol class="portal-steps">
+            <li><div><strong>We send you a private link</strong><p>By WhatsApp or email. Open it on your phone or computer — no sign-up, no passwords.</p></div></li>
+            <li><div><strong>Listen to every version</strong><p>Demo 1, Demo 2, mix, master… all in order, in the same page, with your notes.</p></div></li>
+            <li><div><strong>Comment at the exact second</strong><p>Pause where you want a change and write it: &quot;at 1:24 bring the vocals up&quot;. We jump straight to that moment.</p></div></li>
+            <li><div><strong>Approve or request changes</strong><p>One tap tells us the song is ready or what to adjust. Your answer is recorded instantly.</p></div></li>
+          </ol>
+          <div class="hero-actions" style="margin:0">
+            <a class="button button-gold" href="/portal">Open the portal <span>↗</span></a>
+            <a class="button button-ghost" href="#contacto">Start a project</a>
+          </div>
+        </div>
+        <figure class="portal-mock reveal" aria-label="Example of a client page" style="margin:0">
+          <div class="mock-top"><span>Beats2me</span><span>Private listening</span></div>
+          <div class="mock-title">Café Sol Jingle</div>
+          <div class="mock-tabs"><span class="on">Master</span><span class="">Mix 2</span><span class="">Demo 1</span></div>
+          <div class="mock-wave" aria-hidden="true"><i class="p" style="height:30%"></i><i class="p" style="height:55%"></i><i class="p" style="height:40%"></i><i class="p" style="height:70%"></i><i class="p" style="height:50%"></i><i class="p" style="height:85%"></i><i class="p" style="height:60%"></i><i class="p" style="height:45%"></i><i class="p" style="height:75%"></i><i class="p" style="height:90%"></i><i class="p" style="height:65%"></i><i class="p" style="height:50%"></i><i class="p" style="height:80%"></i><i class="" style="height:55%"></i><i class="" style="height:40%"></i><i class="" style="height:70%"></i><i class="" style="height:95%"></i><i class="" style="height:60%"></i><i class="" style="height:45%"></i><i class="" style="height:65%"></i><i class="" style="height:50%"></i><i class="" style="height:75%"></i><i class="" style="height:40%"></i><i class="" style="height:60%"></i><i class="" style="height:85%"></i><i class="" style="height:55%"></i><i class="" style="height:45%"></i><i class="" style="height:70%"></i><i class="" style="height:50%"></i><i class="" style="height:35%"></i><i class="" style="height:60%"></i><i class="" style="height:45%"></i><span class="mock-pin" style="left:24%">0:46</span><span class="mock-pin" style="left:44%">1:24</span></div>
+          <div class="mock-comments">
+            <div class="mock-c"><b>Ana</b><em>0:46</em>The chorus is perfect here!</div>
+            <div class="mock-c"><b>Ana</b><em>1:24</em>Can the vocals be a bit louder?</div>
+          </div>
+          <div class="mock-actions"><span class="mock-ok">✅ Approve version</span><span class="mock-ch">✏️ Request changes</span></div>
+          <figcaption class="mock-note">Example of a client page</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="brand-sound">
       <div class="brand-glow"></div>
       <div class="container brand-grid">
@@ -918,6 +988,10 @@ img{max-width:100%;height:auto}
           <details class="faq-item reveal">
             <summary>What songs has Beats2me released?</summary>
             <p>Releases include “El Pura Vida Se Siente” (official music video on YouTube and Spotify), “Ya es Navidad” and the Christmas album “Luz de la navidad”, with “Celebremos” and “Luz”. All are on beats2me.com/musica and Spotify. Songs are in Spanish.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>How do I review and approve my song?</summary>
+            <p>Through the Beats2me Portal: we send you a private link (no account needed) where you can listen to every version, leave comments at the exact second of the song and approve it or request changes with one tap.</p>
           </details>
           <details class="faq-item reveal">
             <summary>How do I contact Beats2me about a project?</summary>
