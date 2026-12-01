@@ -117,15 +117,36 @@
     $('vDate').textContent = T.uploaded(fmtDate(v.created_at));
     $('vNotes').textContent = v.notes || '';
     if (/^https:\/\/on\.soundcloud\.com\//.test(v.url)) {
-      const box = el('div', { class: 'card', style: 'text-align:center' });
-      box.append(el('p', { class: 'muted' }, T.openSC), el('a', { class: 'btn btn-gold', href: v.url, target: '_blank', rel: 'noopener' }, 'SoundCloud ↗'));
-      $('playerBox').replaceChildren(box);
+      showSCFallback(v);
       updateTimeLabel(); renderComments();
       return;
     }
-    const src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(v.url) +
+    updateTimeLabel();
+    renderComments();
+    mountPlayer(v, i);
+  }
+
+  function showSCFallback(v) {
+    const box = el('div', { class: 'card', style: 'text-align:center' });
+    box.append(el('p', { class: 'muted' }, T.openSC), el('a', { class: 'btn btn-gold', href: v.url, target: '_blank', rel: 'noopener' }, 'SoundCloud ↗'));
+    $('playerBox').replaceChildren(box);
+  }
+
+  async function mountPlayer(v, i) {
+    let playUrl = v.url;
+    // Las canciones privadas (/s-XXXX) necesitan el formato api.soundcloud.com/tracks/<id>?secret_token=...
+    if (/^https:\/\/soundcloud\.com\/[^/]+\/[^/]+\/s-/.test(v.url)) {
+      $('playerBox').replaceChildren(el('p', { class: 'muted' }, T.loading));
+      try {
+        const r = await fetch('/api/soundcloud-resolve?url=' + encodeURIComponent(v.url));
+        if (!r.ok) throw new Error('resolve');
+        playUrl = (await r.json()).api;
+      } catch (e) { if (idx === i) showSCFallback(v); return; }
+      if (idx !== i) return;
+    }
+    const src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(playUrl) +
       '&color=%23d7a648&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&sharing=false&buying=false&download=false';
-    const iframe = el('iframe', { class: 'player', src, title: v.label, allow: 'autoplay; encrypted-media', loading: 'lazy' });
+    const iframe = el('iframe', { class: 'player', src, title: v.label, allow: 'autoplay; encrypted-media' });
     $('playerBox').replaceChildren(iframe);
     if (window.SC && SC.Widget) {
       widget = SC.Widget(iframe);
@@ -135,8 +156,6 @@
       widget.bind(E.PAUSE, () => { clearInterval(timer); logPlay(); });
       widget.bind(E.FINISH, () => { clearInterval(timer); logPlay(); });
     }
-    updateTimeLabel();
-    renderComments();
   }
 
   function render() {
