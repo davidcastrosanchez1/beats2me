@@ -5,8 +5,8 @@
  * envío falla, abre la app de correo del visitante con el mensaje listo.
  */
 (function () {
-  const SUPABASE_URL = '';
-  const SUPABASE_ANON_KEY = '';
+  const SUPABASE_URL = 'https://dwjnouhaphgbphbxflib.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_ndXe-21AERhBbZcMB9qrwQ_rHQGDDgp'; // clave pública (publishable), solo permite insertar
   const CONTACT_EMAIL = 'David@beats2me.com';
 
   const form = document.getElementById('contactForm');
