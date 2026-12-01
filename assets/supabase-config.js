@@ -1,0 +1,5 @@
+/* Configuración pública de Supabase para Beats2me (clave publishable: segura en la web). */
+window.B2M_SUPABASE = {
+  url: 'https://dwjnouhaphgbphbxflib.supabase.co',
+  key: 'sb_publishable_ndXe-21AERhBbZcMB9qrwQ_rHQGDDgp'
+};

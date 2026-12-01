@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Escucha privada | Beats2me</title>
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/escucha.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a href="/" aria-label="Beats2me"><img src="/assets/beats2me-logo.png" width="1042" height="501" alt="Beats2me"></a>
+      <small data-t="private">Escucha privada</small>
+    </header>
+
+    <main id="app">
+      <p class="center muted" id="loading" data-t="loading">Cargando…</p>
+
+      <section id="notFound" class="center hidden">
+        <h1 data-t="nfTitle">Enlace no disponible</h1>
+        <p class="muted" data-t="nfBody">Este enlace no existe o fue desactivado. Pide uno nuevo a Beats2me.</p>
+      </section>
+
+      <section id="project" class="hidden">
+        <span class="eyebrow" id="client"></span>
+        <h1 id="title"></h1>
+        <p class="notes" id="projectNotes"></p>
+
+        <nav class="tabs" id="tabs" role="tablist" aria-label="Versiones"></nav>
+
+        <article class="card" id="version">
+          <div class="row" style="justify-content:space-between">
+            <h2 id="vLabel" style="margin:0"></h2>
+            <span class="badge" id="vStatus"></span>
+          </div>
+          <p class="muted" id="vDate" style="margin:4px 0 0"></p>
+          <p class="notes" id="vNotes"></p>
+          <div id="playerBox"></div>
+
+          <div class="row" id="decision">
+            <button class="btn btn-ok" type="button" id="approveBtn" data-t="approve">✅ Aprobar versión</button>
+            <button class="btn btn-warn" type="button" id="changesBtn" data-t="changes">✏️ Pedir cambios</button>
+          </div>
+        </article>
+
+        <section class="card">
+          <h3 style="margin-top:0" data-t="commentsTitle">Comentarios</h3>
+          <form class="grid" id="commentForm">
+            <label><span data-t="yourName">Tu nombre</span><input name="name" maxlength="100" autocomplete="name"></label>
+            <label><span data-t="yourComment">Tu comentario</span><textarea name="body" rows="3" maxlength="3000" required></textarea></label>
+            <label class="check"><input type="checkbox" name="useTime" id="useTime" checked> <span id="useTimeLabel"></span></label>
+            <div class="row">
+              <button class="btn btn-gold" type="submit" data-t="send">Enviar comentario</button>
+              <span class="status-msg" id="commentMsg" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+          <ul class="comments" id="comments" style="margin-top:16px"></ul>
+        </section>
+      </section>
+    </main>
+
+    <footer class="foot">© Beats2me · <a href="/">beats2me.com</a></footer>
+  </div>
+
+  <script src="/assets/supabase-config.js"></script>
+  <script src="https://w.soundcloud.com/player/api.js"></script>
+  <script src="/assets/escucha.js"></script>
+</body>
+</html>

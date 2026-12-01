@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Panel | Beats2me</title>
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/escucha.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a href="/admin" aria-label="Panel Beats2me"><img src="/assets/beats2me-logo.png" width="1042" height="501" alt="Beats2me"></a>
+      <div class="row">
+        <small>Panel de escucha</small>
+        <button class="btn btn-ghost hidden" type="button" id="logoutBtn">Salir</button>
+      </div>
+    </header>
+
+    <main>
+      <p class="center muted" id="loading">Cargando…</p>
+
+      <!-- Login -->
+      <section id="loginView" class="hidden" style="max-width:420px;margin:48px auto">
+        <h1>Entrar</h1>
+        <form class="grid" id="loginForm">
+          <label>Correo<input type="email" name="email" autocomplete="username" required></label>
+          <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+          <button class="btn btn-gold" type="submit">Entrar</button>
+          <p class="status-msg err" id="loginMsg" role="alert"></p>
+        </form>
+      </section>
+
+      <!-- Sin permiso -->
+      <section id="deniedView" class="center hidden">
+        <h1>Sin acceso</h1>
+        <p class="muted">Esta cuenta no es administradora de Beats2me.</p>
+      </section>
+
+      <!-- Lista de proyectos -->
+      <section id="listView" class="hidden">
+        <h1>Proyectos</h1>
+        <details class="card" id="newProject">
+          <summary style="cursor:pointer;font-weight:800">＋ Nuevo proyecto</summary>
+          <form class="grid" id="projectForm" style="margin-top:14px">
+            <label>Nombre del proyecto<input name="title" maxlength="200" required placeholder="Jingle Café Sol"></label>
+            <label>Cliente<input name="client" maxlength="200" placeholder="Café Sol"></label>
+            <label>Notas para el cliente (opcional)<textarea name="notes" rows="3" maxlength="5000"></textarea></label>
+            <div class="row"><button class="btn btn-gold" type="submit">Crear proyecto</button><span class="status-msg" id="projectMsg"></span></div>
+          </form>
+        </details>
+        <div class="list" id="projects"></div>
+      </section>
+
+      <!-- Detalle -->
+      <section id="detailView" class="hidden">
+        <button class="btn btn-ghost" type="button" id="backBtn" style="margin-top:20px">← Proyectos</button>
+        <span class="eyebrow" id="dClient" style="display:block;margin-top:20px"></span>
+        <h1 id="dTitle" style="margin-top:6px"></h1>
+
+        <div class="card">
+          <h3 style="margin-top:0">Enlace para el cliente</h3>
+          <div class="linkbox">
+            <input id="shareLink" readonly>
+            <button class="btn btn-gold" type="button" id="copyBtn">Copiar</button>
+            <a class="btn btn-ghost" id="waBtn" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn btn-ghost" id="openBtn" target="_blank" rel="noopener">Abrir</a>
+          </div>
+          <label class="check" style="margin-top:14px"><input type="checkbox" id="activeChk"> Enlace activo (desmárcalo para bloquear el acceso)</label>
+          <form class="grid" id="notesForm" style="margin-top:14px">
+            <label>Notas del proyecto (las ve el cliente)<textarea name="notes" rows="3" maxlength="5000"></textarea></label>
+            <div class="row"><button class="btn btn-ghost" type="submit">Guardar notas</button><span class="status-msg" id="notesMsg"></span></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">＋ Nueva versión</h3>
+          <form class="grid" id="versionForm">
+            <label>Nombre de la versión<input name="label" maxlength="100" required placeholder="Demo 1"></label>
+            <label>Enlace privado de SoundCloud<input name="url" type="url" maxlength="500" required placeholder="https://soundcloud.com/…/s-XXXXXXXX"></label>
+            <label>Notas de esta versión (opcional)<textarea name="notes" rows="2" maxlength="5000"></textarea></label>
+            <div class="row"><button class="btn btn-gold" type="submit">Añadir versión</button><span class="status-msg" id="versionMsg"></span></div>
+          </form>
+        </div>
+
+        <div id="versions"></div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Zona peligrosa</h3>
+          <button class="btn btn-danger" type="button" id="deleteProjectBtn">Borrar proyecto</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+  <script src="/assets/admin.js"></script>
+</body>
+</html>
