@@ -112,11 +112,12 @@ HEAD = """<!doctype html>
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="/" aria-label="Beats2me, inicio"><img src="/assets/beats2me-logo.png" width="1042" height="501" alt="Beats2me Music + Innovation"></a>
+      <a class="brand" href="/es" aria-label="Beats2me, inicio"><img src="/assets/beats2me-logo.png" width="1042" height="501" alt="Beats2me Music + Innovation"></a>
       <nav aria-label="Navegación principal">
-        <a href="/#servicios">Servicios</a>
+        <a href="/es#servicios">Servicios</a>
         <a href="/musica">Música</a>
-        <a href="/#contacto" class="nav-cta">Start a project</a>
+        <a href="/" hreflang="en" lang="en">EN</a>
+        <a href="/es#contacto" class="nav-cta">Empieza un proyecto</a>
       </nav>
     </div>
   </header>
@@ -125,8 +126,8 @@ HEAD = """<!doctype html>
 
 FOOT = """  </main>
   <footer class="container">
-    <span>© Beats2me · Music + Innovation</span>
-    <a href="/">beats2me.com</a>
+    <span>© Beats2me · Música + Innovación</span>
+    <a href="/es">beats2me.com</a>
   </footer>
 </body>
 </html>
@@ -181,7 +182,7 @@ def pagina_cancion(c):
     title = f"{c['titulo']} — Beats2me | Canción ({c['fecha'][:4]})"
     graph = {"@context": "https://schema.org", "@graph": [
         recording(c),
-        breadcrumb([("Beats2me", f"{SITE}/"), ("Música", f"{SITE}/musica"), (c["titulo"], url)]),
+        breadcrumb([("Beats2me", f"{SITE}/es"), ("Música", f"{SITE}/musica"), (c["titulo"], url)]),
     ]}
     if c["youtube"]:
         graph["@graph"].append({
@@ -212,7 +213,7 @@ def pagina_cancion(c):
         f'        <li><a href="/musica/{o["slug"]}"><img src="{o["portada"]}" alt="Portada de {e(o["titulo"])}" width="64" height="64" loading="lazy"><span><strong>{e(o["titulo"])}</strong><small>{o["fecha"][:4]}</small></span></a></li>'
         for o in otras
     )
-    out += f"""    <nav class="breadcrumb" aria-label="Ruta"><a href="/">Inicio</a> / <a href="/musica">Música</a> / <span>{e(c['titulo'])}</span></nav>
+    out += f"""    <nav class="breadcrumb" aria-label="Ruta"><a href="/es">Inicio</a> / <a href="/musica">Música</a> / <span>{e(c['titulo'])}</span></nav>
     <article class="song">
       <img class="cover" src="{c['portada']}" alt="Portada de {e(c['titulo'])} de Beats2me" width="640" height="640">
       <div class="song-copy">
@@ -235,7 +236,7 @@ def pagina_cancion(c):
     <section class="cta">
       <h2>¿Quieres una canción así para tu historia o tu marca?</h2>
       <p>Beats2me compone y produce canciones originales, jingles e identidades sonoras.</p>
-      <a class="button button-gold" href="/#contacto">Empieza tu proyecto ↗</a>
+      <a class="button button-gold" href="/es#contacto">Empieza tu proyecto ↗</a>
     </section>
     <section class="more">
       <h2>Más música de Beats2me</h2>
@@ -263,7 +264,7 @@ def pagina_indice():
                 ],
             },
         },
-        breadcrumb([("Beats2me", f"{SITE}/"), ("Música", url)]),
+        breadcrumb([("Beats2me", f"{SITE}/es"), ("Música", url)]),
     ]}
     out = HEAD.format(
         title="Música de Beats2me | Canciones originales y lanzamientos",
@@ -275,9 +276,9 @@ def pagina_indice():
         f'        <li><a href="/musica/{c["slug"]}"><img src="{c["portada"]}" alt="Portada de {e(c["titulo"])}" width="64" height="64" loading="lazy"><span><strong>{e(c["titulo"])}</strong><small>{e(c["album"] or "Sencillo")} · {c["fecha"][:4]}</small></span></a></li>'
         for c in CANCIONES
     )
-    out += f"""    <nav class="breadcrumb" aria-label="Ruta"><a href="/">Inicio</a> / <span>Música</span></nav>
+    out += f"""    <nav class="breadcrumb" aria-label="Ruta"><a href="/es">Inicio</a> / <span>Música</span></nav>
     <section class="intro">
-      <span class="eyebrow">Selected music</span>
+      <span class="eyebrow">Música seleccionada</span>
       <h1>Música de Beats2me</h1>
       <p class="lead">Canciones originales compuestas y producidas por Beats2me: sencillos, videoclips y el álbum navideño «Luz de la navidad».</p>
     </section>
@@ -286,14 +287,14 @@ def pagina_indice():
     </ul>
     <section class="cta">
       <h2>Tu próxima canción puede empezar aquí.</h2>
-      <a class="button button-gold" href="/#contacto">Cuéntanos tu idea ↗</a>
+      <a class="button button-gold" href="/es#contacto">Cuéntanos tu idea ↗</a>
     </section>
 """
     return out + FOOT
 
 
 def actualizar_sitemap():
-    urls = [("/", "1.0"), ("/en", "0.8"), ("/musica", "0.8")] + [(f"/musica/{c['slug']}", "0.7") for c in CANCIONES]
+    urls = [("/", "1.0"), ("/es", "0.9"), ("/musica", "0.8")] + [(f"/musica/{c['slug']}", "0.7") for c in CANCIONES]
     from datetime import date
     hoy = date.today().isoformat()
     filas = "\n".join(
