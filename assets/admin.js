@@ -44,7 +44,13 @@
     $('logoutBtn').classList.toggle('hidden', !session);
     if (!session) return show('loginView');
     const { data: isAdmin, error } = await sb.rpc('is_admin');
-    if (error || !isAdmin) return show('deniedView');
+    if (error || !isAdmin) {
+      // No es administrador: se cierra la sesión para que no quede abierta.
+      await sb.auth.signOut();
+      $('logoutBtn').classList.add('hidden');
+      msg('loginMsg', 'Esta cuenta no es administradora de Beats2me.', false);
+      return show('loginView');
+    }
     ready = true;
     await loadProjects();
     route();
@@ -180,8 +186,11 @@
   $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.currentTarget;
-    const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
-    if (error) return msg('loginMsg', 'Correo o contraseña incorrectos.', false);
+    // Usuario sin @ (p. ej. "david") = cuenta de administrador david@admin.beats2me.com
+    const id = f.email.value.trim().toLowerCase();
+    const email = id.includes('@') ? id : `${id}@admin.beats2me.com`;
+    const { error } = await sb.auth.signInWithPassword({ email, password: f.password.value });
+    if (error) return msg('loginMsg', 'Usuario o contraseña incorrectos.', false);
     f.password.value = '';
     boot();
   });

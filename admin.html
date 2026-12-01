@@ -27,9 +27,10 @@
 
       <!-- Login -->
       <section id="loginView" class="hidden" style="max-width:420px;margin:48px auto">
-        <h1>Entrar</h1>
+        <h1>Acceso administradores</h1>
+        <p class="muted">Solo para el equipo de Beats2me.</p>
         <form class="grid" id="loginForm">
-          <label>Correo<input type="email" name="email" autocomplete="username" required></label>
+          <label>Usuario o correo<input type="text" name="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
           <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
           <button class="btn btn-gold" type="submit">Entrar</button>
           <p class="status-msg err" id="loginMsg" role="alert"></p>
@@ -100,6 +101,6 @@
 
   <script src="/assets/supabase-config.js?v=c4c79d5347"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-  <script src="/assets/admin.js?v=7a45fa7887"></script>
+  <script src="/assets/admin.js?v=e56c891e05"></script>
 </body>
 </html>
