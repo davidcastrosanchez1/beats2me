@@ -117,7 +117,7 @@ HEAD = """<!doctype html>
         <a href="/es#servicios">Servicios</a>
         <a href="/musica">Música</a>
         <a href="/portal">Portal</a>
-        <a href="/" hreflang="en" lang="en">EN</a>
+        <a href="/" class="lang-switch" hreflang="en" lang="en" aria-label="English version"><span class="flag flag-us" aria-hidden="true"></span>EN</a>
         <a href="/es#contacto" class="nav-cta">Empieza un proyecto</a>
       </nav>
     </div>
