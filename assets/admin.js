@@ -4,12 +4,12 @@
   const sb = window.supabase.createClient(CFG.url, CFG.key);
   const SITE = 'https://www.beats2me.com';
   const $ = id => document.getElementById(id);
-  const views = ['loading', 'loginView', 'deniedView', 'listView', 'detailView'];
+  const views = ['loading', 'loginView', 'deniedView', 'listView', 'detailView', 'artistsView'];
   const show = v => views.forEach(id => $(id).classList.toggle('hidden', id !== v));
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const fmtDate = iso => iso ? new Date(iso).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
   const STATUS = { pendiente: 'Pendiente', aprobada: 'Aprobada', cambios: 'Cambios pedidos' };
-  let projects = [], current = null, ready = false;
+  let projects = [], current = null, ready = false, artists = null;
 
   function el(tag, attrs, text) {
     const n = document.createElement(tag);
@@ -52,7 +52,7 @@
       return show('loginView');
     }
     ready = true;
-    await loadProjects();
+    await Promise.all([loadProjects(), loadArtists()]);
     route();
   }
 
@@ -177,11 +177,110 @@
   function route() {
     if (!ready) return;
     const id = location.hash.slice(1);
+    document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', String((id === 'artistas') === (t.dataset.tab === 'artists'))));
+    if (id === 'artistas') return renderArtists();
     const p = projects.find(x => x.id === id);
     if (p) renderDetail(p); else renderList();
   }
 
-  async function refresh() { await loadProjects(); route(); }
+  async function refresh() { await Promise.all([loadProjects(), loadArtists()]); route(); }
+
+  // ---------- Solicitudes de artistas ----------
+  const MODE = { catalogo: '🎧 Canción del catálogo', cocomposicion: '✍️ Componer juntos', 'llave-en-mano': '🎙️ Llave en mano', 'no-se': '🤔 Aún no lo sabe' };
+  const ENERGY = { lenta: 'Lenta / balada', media: 'Media', bailable: 'Bailable', varias: 'Varias' };
+  const TIMING = { pronto: 'Lo antes posible', '1-3': '1–3 meses', '3-6': '3–6 meses', 'sin-fecha': 'Sin fecha' };
+  const ASTATUS = { nuevo: 'Nueva', agendado: 'Agendada', 'en-proceso': 'En proceso', cerrado: 'Cerrada', descartado: 'Descartada' };
+
+  async function loadArtists() {
+    const { data, error } = await sb.from('artist_requests').select('*').order('created_at', { ascending: false });
+    artists = error ? null : data;
+    const n = artists ? artists.filter(a => a.status === 'nuevo').length : 0;
+    document.querySelectorAll('.art-badge').forEach(b => { b.textContent = n ? `(${n})` : ''; });
+  }
+
+  function socialUrl(kind, v) {
+    if (!v) return null;
+    v = v.trim();
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^[\w.-]+\.[a-z]{2,}\//i.test(v)) return 'https://' + v;
+    const h = v.replace(/^@/, '');
+    return { instagram: `https://instagram.com/${h}`, tiktok: `https://www.tiktok.com/@${h}`, youtube: `https://www.youtube.com/@${h}`, spotify: null }[kind];
+  }
+
+  function renderArtists() {
+    const box = $('artists');
+    box.replaceChildren();
+    $('artMsg').textContent = '';
+    if (artists === null) {
+      $('artMsg').textContent = 'No se pudieron cargar las solicitudes. ¿Ejecutaste supabase/artistas.sql en Supabase?';
+      return show('artistsView');
+    }
+    const f = $('artFilter').value;
+    const list = artists.filter(a => f === 'todas' ? true : f === 'activas' ? !['cerrado', 'descartado'].includes(a.status) : a.status === f);
+    if (!list.length) box.append(el('p', { class: 'muted' }, 'No hay solicitudes en esta vista.'));
+    list.forEach(a => {
+      const card = el('article', { class: 'card' });
+      const head = el('div', { class: 'row', style: 'justify-content:space-between' });
+      const title = el('div');
+      title.append(el('h3', { style: 'margin:0' }, a.artist_name), el('small', { class: 'muted' }, [a.contact_name, a.artist_type, a.country, fmtDate(a.created_at)].filter(Boolean).join(' · ')));
+      const sel = el('select', { style: 'width:auto' });
+      Object.entries(ASTATUS).forEach(([k, v]) => { const o = el('option', { value: k }, v); if (k === a.status) o.selected = true; sel.append(o); });
+      sel.addEventListener('change', async () => { await sb.from('artist_requests').update({ status: sel.value }).eq('id', a.id); await refresh(); });
+      head.append(title, sel);
+      card.append(head);
+
+      const info = el('div', { class: 'stats', style: 'margin:12px 0;display:grid;gap:6px' });
+      const line = (k, v) => { if (!v) return; const s = el('span'); s.append(document.createTextNode(k + ': '), el('b', {}, v)); info.append(s); };
+      line('Busca', MODE[a.mode]);
+      line('Estilos', (a.genres || []).join(', '));
+      line('Ritmo', ENERGY[a.energy]);
+      line('Referencias', a.refs);
+      line('Canción que busca', a.song_wish);
+      line('Para cuándo', TIMING[a.timing]);
+      line('Sesión', a.session_type === 'presencial' ? 'Presencial en el estudio' : a.session_type === 'online' ? 'Online' : null);
+      line('Mensaje', a.message);
+      line('Idioma', a.lang === 'en' ? 'Inglés' : 'Español');
+      card.append(info);
+
+      const links = el('div', { class: 'row' });
+      links.append(el('a', { class: 'btn btn-ghost', href: `mailto:${a.email}` }, '✉️ ' + a.email));
+      const wa = (a.whatsapp || '').replace(/[^\d]/g, '');
+      if (wa) links.append(el('a', { class: 'btn btn-ghost', href: `https://wa.me/${wa}`, target: '_blank', rel: 'noopener' }, '💬 WhatsApp'));
+      [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['spotify', 'Spotify'], ['youtube', 'YouTube']].forEach(([k, label]) => {
+        const u = socialUrl(k, a[k]);
+        if (u) links.append(el('a', { class: 'btn btn-ghost', href: u, target: '_blank', rel: 'noopener' }, label + ' ↗'));
+        else if (a[k]) links.append(el('span', { class: 'muted' }, `${label}: ${a[k]}`));
+      });
+      card.append(links);
+
+      const notes = el('form', { class: 'grid', style: 'margin-top:14px' });
+      const ta = el('textarea', { name: 'notes', rows: '2', maxlength: '5000', placeholder: 'Notas internas (solo las ves tú)…' });
+      ta.value = a.admin_notes || '';
+      const actions = el('div', { class: 'row' });
+      const save = el('button', { class: 'btn btn-ghost', type: 'submit' }, 'Guardar notas');
+      const toPortal = el('button', { class: 'btn btn-gold', type: 'button' }, '🎧 Crear proyecto en el Portal');
+      toPortal.addEventListener('click', async () => {
+        const { data, error } = await sb.from('projects').insert({ title: `${a.artist_name} — sesión de escucha`, client_name: a.artist_name }).select('id').single();
+        if (error) return alert(error.message);
+        if (a.status === 'nuevo') await sb.from('artist_requests').update({ status: 'agendado' }).eq('id', a.id);
+        await refresh();
+        location.hash = data.id;
+      });
+      const del = el('button', { class: 'btn btn-danger', type: 'button' }, 'Borrar');
+      del.addEventListener('click', async () => { if (!confirm(`¿Borrar la solicitud de ${a.artist_name}?`)) return; await sb.from('artist_requests').delete().eq('id', a.id); await refresh(); });
+      actions.append(save, toPortal, del);
+      notes.append(ta, actions);
+      notes.addEventListener('submit', async e => {
+        e.preventDefault();
+        const { error } = await sb.from('artist_requests').update({ admin_notes: ta.value.trim() || null }).eq('id', a.id);
+        save.textContent = error ? 'Error' : 'Guardado ✓';
+        setTimeout(() => { save.textContent = 'Guardar notas'; }, 1500);
+      });
+      card.append(notes);
+      box.append(card);
+    });
+    show('artistsView');
+  }
 
   $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -250,6 +349,7 @@
 
   $('backBtn').addEventListener('click', () => { location.hash = ''; });
   window.addEventListener('hashchange', route);
+  $('artFilter').addEventListener('change', renderArtists);
 
   boot();
 })();

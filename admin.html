@@ -45,6 +45,10 @@
 
       <!-- Lista de proyectos -->
       <section id="listView" class="hidden">
+        <nav class="tabs" aria-label="Secciones del panel">
+          <a class="tab" href="#" data-tab="list">Proyectos</a>
+          <a class="tab" href="#artistas" data-tab="artists">Artistas <span class="art-badge"></span></a>
+        </nav>
         <h1>Proyectos</h1>
         <details class="card" id="newProject">
           <summary style="cursor:pointer;font-weight:800">＋ Nuevo proyecto</summary>
@@ -56,6 +60,30 @@
           </form>
         </details>
         <div class="list" id="projects"></div>
+      </section>
+
+      <!-- Solicitudes de artistas -->
+      <section id="artistsView" class="hidden">
+        <nav class="tabs" aria-label="Secciones del panel">
+          <a class="tab" href="#" data-tab="list">Proyectos</a>
+          <a class="tab" href="#artistas" data-tab="artists">Artistas <span class="art-badge"></span></a>
+        </nav>
+        <h1>Solicitudes de artistas</h1>
+        <div class="row" style="margin-bottom:12px">
+          <label class="check" style="text-transform:none">Mostrar
+            <select id="artFilter" style="width:auto">
+              <option value="activas">Activas</option>
+              <option value="nuevo">Nuevas</option>
+              <option value="agendado">Agendadas</option>
+              <option value="en-proceso">En proceso</option>
+              <option value="cerrado">Cerradas</option>
+              <option value="descartado">Descartadas</option>
+              <option value="todas">Todas</option>
+            </select>
+          </label>
+        </div>
+        <p class="status-msg err" id="artMsg"></p>
+        <div class="list" id="artists"></div>
       </section>
 
       <!-- Detalle -->
@@ -99,8 +127,8 @@
     </main>
   </div>
 
-  <script src="/assets/supabase-config.js?v=c4c79d5347"></script>
+  <script src="/assets/supabase-config.js?v=58532e50c1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-  <script src="/assets/admin.js?v=f1f73e73ac"></script>
+  <script src="/assets/admin.js?v=a4522856f0"></script>
 </body>
 </html>
