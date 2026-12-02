@@ -46,18 +46,20 @@
 
           <div class="row" id="decision">
             <button class="btn btn-ok" type="button" id="approveBtn" data-t="approve">✅ Aprobar versión</button>
-            <button class="btn btn-warn" type="button" id="changesBtn" data-t="changes">✏️ Pedir cambios</button>
+            <button class="btn btn-warn" type="button" id="changesBtn" data-t="changes" aria-expanded="false" aria-controls="commentForm">✏️ Pedir cambios</button>
+            <span class="status-msg" id="decisionMsg" role="status" aria-live="polite"></span>
           </div>
         </article>
 
-        <section class="card">
+        <section class="card hidden" id="commentsCard">
           <h3 style="margin-top:0" data-t="commentsTitle">Comentarios</h3>
-          <form class="grid" id="commentForm">
+          <form class="grid hidden" id="commentForm">
+            <p class="muted" id="changesHint" style="margin:0" data-t="changesHint">Cuéntanos qué quieres cambiar. Pon la canción en el momento exacto y marca el minuto.</p>
             <label><span data-t="yourName">Tu nombre</span><input name="name" maxlength="100" autocomplete="name"></label>
             <label><span data-t="yourComment">Tu comentario</span><textarea name="body" rows="3" maxlength="3000" required></textarea></label>
             <label class="check"><input type="checkbox" name="useTime" id="useTime" checked> <span id="useTimeLabel"></span></label>
             <div class="row">
-              <button class="btn btn-gold" type="submit" data-t="send">Enviar comentario</button>
+              <button class="btn btn-gold" type="submit" data-t="sendChanges">Enviar cambios</button>
               <span class="status-msg" id="commentMsg" role="status" aria-live="polite"></span>
             </div>
           </form>
@@ -71,6 +73,6 @@
 
   <script src="/assets/supabase-config.js?v=c4c79d5347"></script>
   <script src="https://w.soundcloud.com/player/api.js"></script>
-  <script src="/assets/escucha.js?v=fd10ebde94"></script>
+  <script src="/assets/escucha.js?v=d88c1e4b10"></script>
 </body>
 </html>
