@@ -47,7 +47,7 @@
     document.title = 'For artists: original songs, co-writing and production | Beats2me';
     document.querySelectorAll('[data-t]').forEach(el => { if (typeof T[el.dataset.t] === 'string') el.textContent = T[el.dataset.t]; });
     document.querySelectorAll('[data-tp]').forEach(el => { if (T[el.dataset.tp]) el.placeholder = T[el.dataset.tp]; });
-    $('langSwitch').textContent = 'ES'; $('langSwitch').href = '?lang=es'; $('langSwitch').lang = 'es';
+    $('langSwitch').innerHTML = '<span class="flag flag-es" aria-hidden="true"></span>ES'; $('langSwitch').href = '?lang=es'; $('langSwitch').lang = 'es'; $('langSwitch').setAttribute('aria-label', 'Versión en español');
     $('homeLink').href = '/'; $('footHome').href = '/';
   }
 
