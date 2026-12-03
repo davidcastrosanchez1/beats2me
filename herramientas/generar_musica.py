@@ -295,7 +295,7 @@ def pagina_indice():
 
 
 def actualizar_sitemap():
-    urls = [("/", "1.0"), ("/es", "0.9"), ("/artistas", "0.8"), ("/musica", "0.8")] + [(f"/musica/{c['slug']}", "0.7") for c in CANCIONES]
+    urls = [("/", "1.0"), ("/es", "0.9"), ("/faq", "0.7"), ("/es/faq", "0.7"), ("/artistas", "0.8"), ("/musica", "0.8")] + [(f"/musica/{c['slug']}", "0.7") for c in CANCIONES]
     from datetime import date
     hoy = date.today().isoformat()
     filas = "\n".join(

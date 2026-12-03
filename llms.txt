@@ -32,7 +32,8 @@ Music page: https://www.beats2me.com/musica
 ## Links
 - [Website (English)](https://www.beats2me.com/)
 - [Sitio web (Español)](https://www.beats2me.com/es)
-- [FAQ](https://www.beats2me.com/#faq)
+- [FAQ (English)](https://www.beats2me.com/faq)
+- [Preguntas frecuentes (Español)](https://www.beats2me.com/es/faq)
 - [Spotify](https://open.spotify.com/artist/4IpmqgkxqqO1cE5fhNRosH)
 - [Instagram](https://www.instagram.com/beats2me/)
 - [YouTube](https://www.youtube.com/@Beats2me)
