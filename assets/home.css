@@ -172,7 +172,7 @@ section.block{padding-block:clamp(2.8rem,5.5vw,4.8rem)}
 /* Piano */
 .piano-band{padding-block:clamp(1.6rem,3vw,2.6rem);background:radial-gradient(ellipse at 50% 0,rgba(215,166,72,.08),transparent 60%)}
 .piano-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
-.piano-head h3,.piano-head .h3like{font-family:var(--f-head);text-transform:uppercase;line-height:.92;margin:0;font-size:clamp(1.8rem,3.4vw,2.6rem)}
+.piano-head h3,.piano-head .h3like{font-family:var(--f-head);text-transform:uppercase;line-height:.92;margin:0;letter-spacing:.01em;color:var(--white);font-size:clamp(1.8rem,3.4vw,2.6rem)}
 .piano-head p{font:500 .72rem var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .piano{position:relative;display:flex;height:clamp(130px,18vw,190px);border-radius:0 0 14px 14px;overflow:hidden;border-top:6px solid #2a1f10;box-shadow:0 30px 60px -30px rgba(0,0,0,.9),0 0 0 1px rgba(215,166,72,.2);touch-action:none;user-select:none;-webkit-user-select:none}
 .wk{flex:1;min-width:0;position:relative;background:linear-gradient(180deg,#f3efe6,#ddd6c8 85%,#c9c1b2);border-right:1px solid #9d9585;border-radius:0 0 7px 7px;transition:background .12s}
