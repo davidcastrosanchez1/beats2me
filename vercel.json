@@ -132,5 +132,13 @@
       "source": "/escuchar/:code",
       "destination": "/escuchar"
     }
-  ]
+  ],
+  "functions": {
+    "api/meta.js": {
+      "maxDuration": 60
+    },
+    "api/meta-cron.js": {
+      "maxDuration": 120
+    }
+  }
 }
