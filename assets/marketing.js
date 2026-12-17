@@ -38,6 +38,37 @@
   const hashtags = t => ((t || '').match(/#[\p{L}\p{N}_]+/gu) || []).length;
   const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   const postDate = p => p.published_at || p.scheduled_at;
+  // Modo manual: sin conexión con Instagram, David descarga los archivos, copia el texto y publica desde la app.
+  const isAuto = st => !!(st && !st.error && st.mode);
+  const slug = t => (t || 'publicacion').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'publicacion';
+  const endOfToday = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d; };
+  const isDue = p => ['aprobado', 'programado', 'error'].includes(p.status) && p.scheduled_at && new Date(p.scheduled_at) <= endOfToday();
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+      const t = h('textarea', { style: 'position:fixed;opacity:0' }); t.value = text; document.body.append(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+      t.remove(); return ok;
+    }
+  }
+  async function mediaFiles(p) {
+    const media = p.media || [], base = slug(p.title);
+    return Promise.all(media.map(async (m, i) => {
+      const r = await fetch(m.url); if (!r.ok) throw new Error('No se pudo descargar el archivo ' + (i + 1) + ' (' + r.status + ').');
+      const blob = await r.blob();
+      const found = /\.([a-z0-9]{2,4})$/i.exec((m.path || m.url).split('?')[0]);
+      const ext = found ? found[1].toLowerCase() : m.type === 'video' ? 'mp4' : 'jpg';
+      return new File([blob], `${base}-${pad(i + 1)}.${ext}`, { type: blob.type || (m.type === 'video' ? 'video/mp4' : 'image/jpeg') });
+    }));
+  }
+  function downloadFiles(files) {
+    files.forEach((file, i) => setTimeout(() => {
+      const url = URL.createObjectURL(file);
+      const a = h('a', { href: url, download: file.name }); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60e3);
+    }, i * 400));
+  }
+  const canShareFiles = files => !!(navigator.canShare && matchMedia('(pointer: coarse)').matches && files.length && navigator.canShare({ files }));
 
   async function api(action, { method = 'GET', body, query = '' } = {}) {
     const { data: { session } } = await sb.auth.getSession();
@@ -94,8 +125,8 @@
     return notice('Falta crear las tablas de Marketing en Supabase: abre Supabase → SQL Editor, pega el archivo supabase/marketing.sql del repositorio y pulsa Run. Detalle: ' + postsError, 'err');
   }
   function connBanner(st) {
-    if (st && !st.error && st.env && st.env.token && !(st.ig && st.ig.error)) return null;
-    return h('p', { class: 'mk-notice warn' }, 'Meta todavía no está conectado: el calendario funciona, pero para publicar y ver Instagram y anuncios completa la ', h('a', { href: '#marketing/conexion' }, 'pestaña Conexión'), '.');
+    if (!isAuto(st) || !(st.ig && st.ig.error)) return null;
+    return h('p', { class: 'mk-notice warn' }, 'La conexión automática con Instagram está fallando: ' + st.ig.error + ' Revisa la ', h('a', { href: '#marketing/conexion' }, 'pestaña Conexión'), '.');
   }
 
   // ---------- Resumen ----------
@@ -113,7 +144,8 @@
     if (!posts) out.push(needSql());
     const list = posts || [];
     const now = new Date(), week = new Date(Date.now() + 7 * 86400e3);
-    const upcoming = list.filter(p => ['programado', 'procesando', 'aprobado'].includes(p.status) && p.scheduled_at && new Date(p.scheduled_at) >= now).slice(0, 6);
+    const due = isAuto(st) ? [] : list.filter(isDue);
+    const upcoming = list.filter(p => ['programado', 'procesando', 'aprobado'].includes(p.status) && p.scheduled_at && new Date(p.scheduled_at) >= now && !due.includes(p)).slice(0, 6);
     const thisMonth = list.filter(p => p.status === 'publicado' && p.published_at && new Date(p.published_at).getMonth() === now.getMonth() && new Date(p.published_at).getFullYear() === now.getFullYear());
     const cur = adsData && adsData.account ? adsData.account.currency : 'USD';
     out.push(h('div', { class: 'mk-kpis' },
@@ -128,6 +160,12 @@
     const errs = list.filter(p => p.status === 'error');
     if (errs.length) out.push(notice(`⚠️ ${errs.length} publicación(es) con error. Ábrelas en el Calendario para ver el motivo.`, 'err'));
 
+    if (due.length) {
+      const today = h('div', { class: 'card mk-today' }, h('h3', { style: 'margin-top:0' }, '📲 Para publicar hoy'),
+        h('p', { class: 'muted', style: 'margin-top:0' }, 'Ábrela, pulsa «Preparar para Instagram» (copia el texto y descarga los archivos), publícala desde la app y luego «Marcar como publicada».'));
+      due.forEach(p => today.append(postRow(p, new Date(p.scheduled_at) < new Date(now.getFullYear(), now.getMonth(), now.getDate()) ? 'Atrasada' : null)));
+      out.push(today);
+    }
     const up = h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Próximas publicaciones'));
     if (!upcoming.length) up.append(h('p', { class: 'muted' }, 'No hay nada programado. Crea una publicación o pásale tus ideas a Claude.'));
     upcoming.forEach(p => up.append(postRow(p)));
@@ -155,11 +193,11 @@
     if (m.type === 'video') return h('video', { class: 'mk-thumb ' + (cls || ''), src: m.url + '#t=0.5', muted: true, preload: 'metadata' });
     return h('img', { class: 'mk-thumb ' + (cls || ''), src: m.url, alt: '', loading: 'lazy' });
   }
-  function postRow(p) {
+  function postRow(p, flag) {
     return h('button', { class: 'item', type: 'button', onclick: () => openEditor(p) },
       h('span', { class: 'row', style: 'flex-wrap:nowrap' }, thumb(p, 'sm'),
         h('span', {}, h('strong', {}, p.title), h('small', {}, `${KIND[p.kind]} · ${fmtWhen(p.scheduled_at)}${p.campaign ? ' · ' + p.campaign : ''}`))),
-      h('span', { class: 'mk-badge ' + p.status }, STATUS[p.status]));
+      h('span', { class: 'mk-badge ' + (flag ? 'error' : p.status) }, flag || STATUS[p.status]));
   }
 
   // ---------- Calendario ----------
@@ -192,7 +230,7 @@
           e.preventDefault(); c.classList.remove('over');
           const p = posts.find(x => x.id === e.dataTransfer.getData('text/plain'));
           if (!p || colOf(p) === col) return;
-          if (col === 'publicado') return alert('Para publicar, abre la tarjeta y pulsa «Publicar ahora».');
+          if (col === 'publicado') return alert('Abre la tarjeta y pulsa «Marcar como publicada» (o «Publicar ahora» si hay conexión automática).');
           if (p.status === 'publicado') return alert('Esta publicación ya está en Instagram.');
           if (col === 'programado') { const why = scheduleProblem(p); if (why) return alert(why); }
           const { error } = await sb.from('mk_posts').update({ status: col }).eq('id', p.id);
@@ -237,7 +275,7 @@
 
   function scheduleProblem(p) {
     if (!p.scheduled_at) return 'Ponle fecha y hora antes de programarla.';
-    if (new Date(p.scheduled_at) < new Date(Date.now() - 60e3)) return 'La fecha ya pasó. Elige una fecha futura o usa «Publicar ahora».';
+    if (new Date(p.scheduled_at) < new Date(Date.now() - 60e3)) return 'La fecha ya pasó. Elige una fecha futura.';
     return mediaProblem(p);
   }
   function mediaProblem(p) {
@@ -343,26 +381,64 @@
 
     const btn = (label, cls, fn) => h('button', { class: 'btn ' + cls, type: 'button', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await fn(); } finally { b.disabled = false; } } }, label);
     const actions = h('div', { class: 'row' });
+    const manualBox = h('div');
+    const autoActions = () => [
+      btn('📅 Programar', 'btn-gold', async () => {
+        const why = scheduleProblem(collect()); if (why) return say(why, false);
+        if (await save({ status: 'programado', last_error: null })) { say('Programada ✓ Se publicará sola a esa hora (se revisa cada 15 min).', true); rerender(); }
+      }),
+      btn('🚀 Publicar ahora', 'btn-ok', async () => {
+        const why = mediaProblem(collect()); if (why) return say(why, false);
+        if (!confirm('¿Publicar AHORA en Instagram @beats2me? Se verá públicamente.')) return;
+        const saved = await save(); if (!saved) return;
+        say('Publicando en Instagram…', true);
+        try {
+          const r = await api('publish', { method: 'POST', body: { id: saved.id } });
+          if (r.state === 'publicado') { say('¡Publicado! ✓', true); if (r.permalink) window.open(r.permalink, '_blank', 'noopener'); }
+          else if (r.state === 'procesando') say('Instagram está procesando el video. Se publicará solo en los próximos minutos.', true);
+          else say('Instagram devolvió un error: ' + r.error, false);
+        } catch (e) { say(e.message, false); }
+        rerender();
+      })];
+    const manualActions = () => [
+      btn('📅 Agendar', 'btn-ghost', async () => {
+        const why = scheduleProblem(collect()); if (why) return say(why, false);
+        if (await save({ status: 'programado', last_error: null })) { say('Agendada ✓ Ese día aparecerá en «Para publicar hoy» del Resumen.', true); rerender(); }
+      }),
+      btn('📲 Preparar para Instagram', 'btn-gold', async () => {
+        const c = collect(), why = mediaProblem(c); if (why) return say(why, false);
+        const copied = c.caption.trim() ? await copyText(c.caption) : false;
+        say('Preparando archivos…', true);
+        let files;
+        try { files = await mediaFiles(c); } catch (e) { return say(e.message, false); }
+        const txt = (copied ? 'Texto copiado ✓ ' : c.caption.trim() ? 'No se pudo copiar el texto: usa «Copiar texto». ' : '');
+        if (canShareFiles(files)) {
+          manualBox.replaceChildren(h('button', { class: 'btn btn-gold', type: 'button', onclick: async () => {
+            try { await navigator.share({ files }); say('Listo ✓ Abre Instagram, crea la publicación con esos archivos en ese orden y pega el texto.', true); }
+            catch (e) { if (e.name !== 'AbortError') { downloadFiles(files); say('Descargando ' + files.length + ' archivo(s)…', true); } }
+          } }, `⬇️ Guardar / compartir ${files.length} archivo(s)`));
+          say(txt + 'Ahora pulsa «Guardar / compartir» para guardarlos en Fotos o mandarlos a Instagram.', true);
+        } else {
+          downloadFiles(files);
+          say(txt + `Descargando ${files.length} archivo(s) en orden (${files.map(x => x.name).join(', ')}). Súbelos a Instagram en ese orden y pega el texto.`, true);
+        }
+      }),
+      btn('📋 Copiar texto', 'btn-ghost', async () => {
+        const t = f.caption.value; if (!t.trim()) return say('No hay texto para copiar.', false);
+        say(await copyText(t) ? 'Texto copiado ✓' : 'No se pudo copiar: selecciona el texto y cópialo a mano.', true);
+      }),
+      p.id ? btn('✅ Marcar como publicada', 'btn-ok', async () => {
+        const link = prompt('¿Ya está en Instagram? Pega el enlace de la publicación (opcional; déjalo vacío si no lo tienes):', '');
+        if (link === null) return;
+        const url = link.trim();
+        if (url && !/^https:\/\/(www\.)?instagram\.com\//i.test(url)) return say('El enlace debe ser de instagram.com.', false);
+        if (await save({ status: 'publicado', published_at: new Date().toISOString(), ig_permalink: url || null, last_error: null })) { say('Marcada como publicada ✓', true); dlg.close(); rerender(); }
+      }) : null];
     if (!locked) {
-      actions.append(
-        btn('Guardar', 'btn-ghost', async () => { if (await save()) { say('Guardado ✓', true); rerender(); } }),
-        btn('📅 Programar', 'btn-gold', async () => {
-          const why = scheduleProblem(collect()); if (why) return say(why, false);
-          if (await save({ status: 'programado', last_error: null })) { say('Programada ✓ Se publicará sola a esa hora (se revisa cada 15 min).', true); rerender(); }
-        }),
-        btn('🚀 Publicar ahora', 'btn-ok', async () => {
-          const why = mediaProblem(collect()); if (why) return say(why, false);
-          if (!confirm('¿Publicar AHORA en Instagram @beats2me? Se verá públicamente.')) return;
-          const saved = await save(); if (!saved) return;
-          say('Publicando en Instagram…', true);
-          try {
-            const r = await api('publish', { method: 'POST', body: { id: saved.id } });
-            if (r.state === 'publicado') { say('¡Publicado! ✓', true); if (r.permalink) window.open(r.permalink, '_blank', 'noopener'); }
-            else if (r.state === 'procesando') say('Instagram está procesando el video. Se publicará solo en los próximos minutos.', true);
-            else say('Instagram devolvió un error: ' + r.error, false);
-          } catch (e) { say(e.message, false); }
-          rerender();
-        }));
+      actions.append(btn('Guardar', 'btn-ghost', async () => { if (await save()) { say('Guardado ✓', true); rerender(); } }));
+      const slot = h('span', { class: 'row', style: 'display:contents' });
+      actions.append(slot);
+      getStatus().then(st => slot.replaceChildren(...(isAuto(st) ? autoActions() : manualActions()).filter(Boolean)));
     }
     actions.append(
       btn('Duplicar', 'btn-ghost', async () => {
@@ -391,7 +467,7 @@
         h('div', {}, h('label', {}, 'Imágenes / video'), mediaBox),
         h('label', {}, 'Texto (caption)', f.caption), counter,
         h('label', {}, 'Notas internas', f.notes),
-        msgEl, actions),
+        msgEl, manualBox, actions),
       h('aside', {}, h('small', { class: 'muted' }, 'Vista previa'), preview)));
     f.caption.addEventListener('input', () => { paintCounter(); paintPreview(); });
     f.kind.addEventListener('change', paintPreview);
@@ -417,6 +493,9 @@
 
   // ---------- Instagram ----------
   async function viewInstagram() {
+    const st = await getStatus();
+    if (!isAuto(st)) return [notice('Modo manual: el panel no está conectado a Instagram, así que las estadísticas se ven en la app de Instagram → Panel profesional. Aquí preparas y marcas las publicaciones.', ''),
+      h('a', { class: 'btn btn-ghost', href: 'https://www.instagram.com/beats2me/', target: '_blank', rel: 'noopener' }, 'Abrir @beats2me ↗')];
     let d;
     try { d = await api('instagram'); } catch (e) { return [notice('No se pudo leer Instagram: ' + e.message, 'err'), h('a', { class: 'btn btn-ghost', href: '#marketing/conexion' }, 'Revisar conexión →')]; }
     const pr = d.profile, a = d.account28d || {};
@@ -501,12 +580,13 @@
     const env = (st && st.env) || {};
     const perms = st.permissions || [];
     const missing = REQUIRED_PERMS.filter(x => !perms.includes(x));
-    const igOk = !!(st.ig && st.ig.username);
+    const igOk = !!(st.ig && st.ig.username), auto = isAuto(st);
     const checks = h('ul', { class: 'mk-checks' },
       ok(!!posts, 'Base de datos de Marketing (Supabase)', posts ? 'Tablas y archivos listos.' : 'Ejecuta supabase/marketing.sql en Supabase → SQL Editor.'),
-      ok(igOk, 'Instagram', !env.token ? 'Falta WINDSOR_API_KEY en Vercel: sigue la guía de abajo.'
-        : igOk ? `@${st.ig.username} · ${num(st.ig.followers_count)} seguidores · ${{ facebook: 'vía portafolio de Meta', instagram: 'vía inicio de sesión de Instagram', windsor: 'vía Windsor.ai' }[st.mode]}` : (st.ig && st.ig.error) || ''),
-      ok(env.service && env.cron, 'Publicación automática (Vercel + GitHub)', env.service && env.cron ? 'Vercel listo. Comprueba que CRON_SECRET también esté en GitHub (paso 4).' : 'Falta ' + [!env.service && 'SUPABASE_SERVICE_ROLE_KEY', !env.cron && 'CRON_SECRET'].filter(Boolean).join(' y ') + ' en Vercel.'),
+      auto ? null : ok(true, 'Modo manual activo', 'Preparas la publicación aquí («Preparar para Instagram» copia el texto y descarga los archivos), la subes desde la app de Instagram y pulsas «Marcar como publicada». Sin costos ni conexiones.'),
+      auto ? ok(igOk, 'Instagram', igOk ? `@${st.ig.username} · ${num(st.ig.followers_count)} seguidores · ${{ facebook: 'vía portafolio de Meta', instagram: 'vía inicio de sesión de Instagram', windsor: 'vía Windsor.ai' }[st.mode]}` : (st.ig && st.ig.error) || '')
+        : ok(false, 'Instagram automático (opcional)', 'Sin conectar. No hace falta para usar el panel.', true),
+      auto ? ok(env.service && env.cron, 'Publicación automática (Vercel + GitHub)', env.service && env.cron ? 'Vercel listo. Comprueba que CRON_SECRET también esté en GitHub.' : 'Falta ' + [!env.service && 'SUPABASE_SERVICE_ROLE_KEY', !env.cron && 'CRON_SECRET'].filter(Boolean).join(' y ') + ' en Vercel.') : null,
       env.meta_token
         ? ok(!!(st.ads && st.ads.name) && !missing.length, 'Meta Ads', st.ads && st.ads.name ? `${st.ads.name} · ${st.ads.currency}${missing.length ? ' · faltan permisos: ' + missing.join(', ') : ''}` : (st.ads && st.ads.error) || '')
         : ok(false, 'Meta Ads (opcional)', 'Sin conectar: la cuenta publicitaria está restringida por Meta. El resto del panel funciona igual.', true));
@@ -551,10 +631,17 @@
       h('p', {}, h('code', {}, REQUIRED_PERMS.join(', '))),
       h('p', { class: 'muted' }, 'Guárdalo en Vercel como META_ACCESS_TOKEN (y META_AD_ACCOUNT_ID si la cuenta de anuncios es nueva) y vuelve a desplegar. Con ese token el panel usa el portafolio para todo: Instagram y anuncios.'));
 
+    const manualGuide = h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Cómo publicar (modo manual)'),
+      h('ol', { class: 'mk-steps' },
+        h('li', {}, h('b', {}, 'Crea o abre la publicación '), 'en el Calendario: imágenes o video, texto y fecha. «📅 Agendar» la deja en el calendario para ese día.'),
+        h('li', {}, h('b', {}, 'El día que toca, '), 'aparece en el Resumen como «Para publicar hoy». Ábrela y pulsa «📲 Preparar para Instagram»: copia el texto y descarga los archivos en orden (en el celular te deja guardarlos en Fotos o mandarlos a Instagram).'),
+        h('li', {}, h('b', {}, 'En Instagram '), 'crea la publicación con esos archivos, pega el texto y publica.'),
+        h('li', {}, h('b', {}, 'De vuelta aquí, '), 'pulsa «✅ Marcar como publicada» (puedes pegar el enlace del post). Pasa a la columna «Publicado».')));
+    const autoGuide = h('details', { class: 'card' }, h('summary', { style: 'cursor:pointer;font-weight:800' }, 'Opcional: publicación automática con Windsor.ai (de pago después de 30 días)'), steps);
     return [h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Estado'), checks,
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: rerender }, 'Volver a comprobar')),
-      h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Cómo conectar Instagram con Windsor.ai (≈10 minutos, sin portafolio de Meta)'), steps),
-      igAppGuide, adsGuide];
+      auto ? h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Publicación automática con Windsor.ai'), steps) : manualGuide,
+      auto ? null : autoGuide, igAppGuide, adsGuide];
   }
 
   window.B2MMarketing = { init(ctx) { sb = ctx.sb; }, render };
