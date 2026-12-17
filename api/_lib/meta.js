@@ -7,6 +7,9 @@
 //                           la versión vigente en la tabla privada mk_secrets.
 //   META_ACCESS_TOKEN       token de usuario del sistema de un portafolio de Meta. Da Instagram + Meta Ads.
 //                           Si existe, se usa para todo.
+//   WINDSOR_API_KEY         clave de Windsor.ai (Settings → API Access). Lee Instagram con su API de datos y publica
+//                           con su servidor MCP (hay que activar «Enable write actions… & API»). No necesita
+//                           portafolio de Meta. Prioridad: META_ACCESS_TOKEN > INSTAGRAM_ACCESS_TOKEN > WINDSOR_API_KEY.
 // Otras: SUPABASE_SERVICE_ROLE_KEY y CRON_SECRET (secretos); META_IG_USER_ID, META_AD_ACCOUNT_ID,
 // META_GRAPH_VERSION (opcionales).
 const crypto = require('crypto');
@@ -21,7 +24,8 @@ const AD_ACCOUNT = String(process.env.META_AD_ACCOUNT_ID || '1017313691811228').
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // 'facebook' (usuario del sistema), 'instagram' (inicio de sesión de Instagram) o null (sin conectar).
-const mode = () => (process.env.META_ACCESS_TOKEN ? 'facebook' : process.env.INSTAGRAM_ACCESS_TOKEN ? 'instagram' : null);
+const mode = () => (process.env.META_ACCESS_TOKEN ? 'facebook' : process.env.INSTAGRAM_ACCESS_TOKEN ? 'instagram' : process.env.WINDSOR_API_KEY ? 'windsor' : null);
+const WINDSOR_ACCOUNT = process.env.WINDSOR_IG_ACCOUNT || IG_ID_FB;
 
 function send(res, code, body) {
   res.statusCode = code;
@@ -121,11 +125,107 @@ async function igId() {
 }
 async function ig(path, params = {}, method = 'GET') {
   const m = mode();
-  if (!m) throw fail('Instagram no está conectado (falta INSTAGRAM_ACCESS_TOKEN en Vercel)', 'no_token');
+  if (!m) throw fail('Instagram no está conectado (falta WINDSOR_API_KEY en Vercel)', 'no_token');
+  if (m === 'windsor') throw fail('Con Windsor.ai no se usa la Graph API directa', 'windsor');
   const p = path.includes('{ig}') ? path.replace('{ig}', await igId()) : path;
   return m === 'facebook' ? call(FB_GRAPH, process.env.META_ACCESS_TOKEN, p, params, method) : call(IG_GRAPH, await igToken(), p, params, method);
 }
 const soft = p => p.catch(() => null);
+
+
+// ---------- Windsor.ai ----------
+// Lectura: API de datos REST (connectors.windsor.ai). Escritura: herramienta execute_action del servidor MCP.
+async function windsorData(fields, preset) {
+  const qs = new URLSearchParams({ api_key: process.env.WINDSOR_API_KEY, fields: fields.join(','), date_preset: preset });
+  const r = await fetch('https://connectors.windsor.ai/instagram?' + qs);
+  const text = await r.text();
+  let j; try { j = JSON.parse(text); } catch (e) { throw new Error('Windsor respondió algo inesperado (' + r.status + ')'); }
+  if (!r.ok || j.error) throw new Error('Windsor: ' + ((j.error && (j.error.message || j.error)) || j.detail || r.status));
+  return Array.isArray(j) ? j : (j.data || []);
+}
+
+// Cliente MCP mínimo (HTTP «streamable»): initialize → notifications/initialized → tools/call.
+async function windsorTool(name, args) {
+  const url = process.env.WINDSOR_MCP_URL || 'https://mcp.windsor.ai';
+  const headers = { Authorization: 'Bearer ' + process.env.WINDSOR_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
+  let session = null;
+  const post = async body => {
+    const h = { ...headers }; if (session) { h['Mcp-Session-Id'] = session; h['MCP-Protocol-Version'] = '2025-06-18'; }
+    const r = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    session = r.headers.get('mcp-session-id') || session;
+    const text = await r.text();
+    if (r.status === 401 || r.status === 403) throw new Error('Windsor rechazó la clave (WINDSOR_API_KEY) o no tiene permiso.');
+    if (!r.ok) throw new Error('Windsor MCP respondió ' + r.status + (text ? ': ' + text.slice(0, 200) : ''));
+    if (body.id == null) return null;
+    const msgs = (r.headers.get('content-type') || '').includes('text/event-stream')
+      ? text.split('\n').filter(l => l.startsWith('data:')).map(l => { try { return JSON.parse(l.slice(5)); } catch (e) { return null; } }).filter(Boolean)
+      : [JSON.parse(text)];
+    const m = msgs.find(x => x.id === body.id);
+    if (!m) throw new Error('Windsor MCP no devolvió respuesta');
+    if (m.error) throw new Error('Windsor: ' + (m.error.message || JSON.stringify(m.error)));
+    return m.result;
+  };
+  await post({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'beats2me-panel', version: '1.0' } } });
+  await post({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  const res = await post({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } });
+  const text = ((res && res.content) || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
+  if (res && res.isError) throw new Error('Windsor: ' + (text || 'error al ejecutar la acción').slice(0, 500));
+  let data = res && res.structuredContent; if (!data) { try { data = JSON.parse(text); } catch (e) { data = { text }; } }
+  if (data && data.error) throw new Error('Windsor: ' + (data.error.message || data.error));
+  return data;
+}
+const findKey = (o, keys) => { if (!o || typeof o !== 'object') return null; for (const k of keys) if (o[k]) return o[k]; for (const v of Object.values(o)) { const f = findKey(v, keys); if (f) return f; } return null; };
+
+async function windsorPublish(post, save) {
+  if (post.ig_container_id === 'windsor') {
+    // Un intento anterior se cortó a mitad: puede que ya esté en Instagram. No se reintenta solo para no duplicar.
+    const msg = 'La publicación se interrumpió. Revisa en Instagram si salió; si no, pulsa «Publicar ahora» de nuevo.';
+    await save({ status: 'error', last_error: msg });
+    return { state: 'error', error: msg };
+  }
+  const m = post.media, caption = post.caption || '';
+  let action, params;
+  if (post.kind === 'carrusel') { action = 'create_carousel_post'; params = { caption, items: m.map(x => (x.type === 'video' ? { video_url: x.url } : { image_url: x.url })) }; }
+  else if (post.kind === 'story') { action = 'create_story'; params = m[0].type === 'video' ? { video_url: m[0].url } : { image_url: m[0].url }; }
+  else if (post.kind === 'reel' || m[0].type === 'video') { action = 'create_video_post'; params = { video_url: m[0].url, caption, share_to_feed: true }; }
+  else { action = 'create_image_post'; params = { image_url: m[0].url, caption }; }
+  await save({ status: 'procesando', ig_container_id: 'windsor', last_error: null });
+  try {
+    const out = await windsorTool('execute_action', { connector: 'instagram', account: WINDSOR_ACCOUNT, action, params });
+    const permalink = findKey(out, ['permalink', 'url', 'link']);
+    const mediaId = findKey(out, ['media_id', 'id']);
+    const patch = { status: 'publicado', published_at: new Date().toISOString(), ig_media_id: mediaId ? String(mediaId) : null,
+      ig_permalink: typeof permalink === 'string' && permalink.includes('instagram.com') ? permalink : null, ig_container_id: null, last_error: null };
+    await save(patch);
+    return { state: 'publicado', permalink: patch.ig_permalink };
+  } catch (e) {
+    const patch = { status: 'error', last_error: String(e.message || e).slice(0, 2000), attempts: (post.attempts || 0) + 1, ig_container_id: null };
+    await save(patch);
+    return { state: 'error', error: patch.last_error };
+  }
+}
+
+// Perfil y últimas publicaciones con el mismo formato que la Graph API.
+async function windsorInstagram() {
+  const [prof, media, daily] = await Promise.all([
+    windsorData(['account_name', 'followers_count', 'follows_count', 'media_count', 'biography'], 'last_7d'),
+    windsorData(['media_id', 'timestamp', 'media_type', 'media_product_type', 'media_url', 'media_thumbnail_url', 'media_permalink', 'media_like_count', 'media_comments_count', 'media_reach', 'media_saved', 'media_shares', 'media_views', 'media_caption'], 'last_30d'),
+    windsorData(['date', 'total_interactions'], 'last_28d').catch(() => []),
+  ]);
+  const p = prof[0] || {};
+  const seen = new Set();
+  const items = media.filter(x => x.media_id && !seen.has(x.media_id) && seen.add(x.media_id))
+    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp))).slice(0, 12)
+    .map(x => ({ id: x.media_id, caption: x.media_caption, media_type: x.media_type, media_product_type: x.media_product_type,
+      media_url: x.media_url, thumbnail_url: x.media_thumbnail_url, permalink: x.media_permalink, timestamp: x.timestamp,
+      like_count: x.media_like_count, comments_count: x.media_comments_count,
+      insights: { reach: x.media_reach, saved: x.media_saved, shares: x.media_shares, views: x.media_views } }));
+  const inter = daily.reduce((s, d) => s + (Number(d.total_interactions) || 0), 0);
+  return {
+    profile: { username: p.account_name, biography: p.biography, followers_count: p.followers_count, follows_count: p.follows_count, media_count: p.media_count },
+    media: items, account28d: daily.length ? { total_interactions: inter } : {}, source: 'windsor',
+  };
+}
 
 // ---------- Publicación en Instagram ----------
 const mediaParams = (m, extra = {}) => (m.type === 'video' ? { video_url: m.url, ...extra } : { image_url: m.url, ...extra });
@@ -155,6 +255,7 @@ function validate(post) {
 async function publishStep(post, save, { wait = 4, gap = 2000 } = {}) {
   const bad = validate(post);
   if (bad) { await save({ status: 'error', last_error: bad }); return { state: 'error', error: bad }; }
+  if (mode() === 'windsor') return windsorPublish(post, save);
   const media = post.media;
   let container = post.ig_container_id;
   try {
@@ -191,4 +292,4 @@ async function publishStep(post, save, { wait = 4, gap = 2000 } = {}) {
   }
 }
 
-module.exports = { graph, ig, soft, sb, send, requireAdmin, publishStep, validate, refreshIgToken, mode, AD_ACCOUNT };
+module.exports = { graph, ig, soft, sb, send, requireAdmin, publishStep, validate, refreshIgToken, mode, windsorData, windsorInstagram, AD_ACCOUNT };

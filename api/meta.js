@@ -1,7 +1,7 @@
 // API privada de la pestaña Marketing de /admin. Solo responde a admins con sesión iniciada (JWT de Supabase).
 // GET  ?action=status | instagram | ads&preset=last_7d
 // POST { action: 'publish', id } | { action: 'campaign', id, status: 'ACTIVE' | 'PAUSED' }
-const { graph, ig, soft, sb, send, requireAdmin, publishStep, mode, AD_ACCOUNT } = require('./_lib/meta');
+const { graph, ig, soft, sb, send, requireAdmin, publishStep, mode, windsorData, windsorInstagram, AD_ACCOUNT } = require('./_lib/meta');
 
 const PRESETS = ['today', 'yesterday', 'last_7d', 'last_14d', 'last_30d', 'this_month', 'last_month', 'maximum'];
 const INSIGHT_FIELDS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,cpm,actions,cost_per_action_type';
@@ -15,12 +15,19 @@ async function status() {
       token: !!m,
       instagram_token: !!process.env.INSTAGRAM_ACCESS_TOKEN,
       meta_token: !!process.env.META_ACCESS_TOKEN,
+      windsor: !!process.env.WINDSOR_API_KEY,
       service: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
       cron: !!process.env.CRON_SECRET,
     },
     ad_account: AD_ACCOUNT,
   };
   if (!m) return out;
+  if (m === 'windsor') {
+    out.ig = await windsorData(['account_name', 'followers_count', 'media_count'], 'last_7d')
+      .then(r => (r[0] ? { username: r[0].account_name, followers_count: r[0].followers_count, media_count: r[0].media_count } : { error: 'Windsor no devolvió la cuenta de Instagram' }))
+      .catch(e => ({ error: e.message }));
+    return out;
+  }
   const [profile, me, perms, ads] = await Promise.all([
     errOf(ig('/{ig}', { fields: 'username,followers_count,media_count' })),
     m === 'facebook' ? errOf(graph('/me', { fields: 'id,name' })) : null,
@@ -33,6 +40,7 @@ async function status() {
 }
 
 async function instagram() {
+  if (mode() === 'windsor') return windsorInstagram();
   const fields = 'username,name,followers_count,follows_count,media_count,profile_picture_url' + (mode() === 'facebook' ? ',biography,website' : '');
   const now = Math.floor(Date.now() / 1000);
   const [profile, media, insights] = await Promise.all([
@@ -83,6 +91,8 @@ module.exports = async (req, res) => {
       if (!rows.length) return send(res, 404, { error: 'No existe la publicación' });
       const post = rows[0];
       if (post.status === 'publicado') return send(res, 409, { error: 'Ya está publicada' });
+      // Reintento manual tras un corte con Windsor: el admin ya comprobó en Instagram que no salió.
+      if (post.status === 'error' && post.ig_container_id === 'windsor') post.ig_container_id = null;
       const save = patch => sb('mk_posts?id=eq.' + post.id, { jwt, method: 'PATCH', body: patch });
       return send(res, 200, await publishStep(post, save, { wait: 8, gap: 2500 }));
     }

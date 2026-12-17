@@ -504,8 +504,8 @@
     const igOk = !!(st.ig && st.ig.username);
     const checks = h('ul', { class: 'mk-checks' },
       ok(!!posts, 'Base de datos de Marketing (Supabase)', posts ? 'Tablas y archivos listos.' : 'Ejecuta supabase/marketing.sql en Supabase → SQL Editor.'),
-      ok(igOk, 'Instagram', !env.token ? 'Falta INSTAGRAM_ACCESS_TOKEN en Vercel: sigue la guía de abajo.'
-        : igOk ? `@${st.ig.username} · ${num(st.ig.followers_count)} seguidores · ${st.mode === 'facebook' ? 'vía portafolio de Meta' : 'vía inicio de sesión de Instagram'}` : (st.ig && st.ig.error) || ''),
+      ok(igOk, 'Instagram', !env.token ? 'Falta WINDSOR_API_KEY en Vercel: sigue la guía de abajo.'
+        : igOk ? `@${st.ig.username} · ${num(st.ig.followers_count)} seguidores · ${{ facebook: 'vía portafolio de Meta', instagram: 'vía inicio de sesión de Instagram', windsor: 'vía Windsor.ai' }[st.mode]}` : (st.ig && st.ig.error) || ''),
       ok(env.service && env.cron, 'Publicación automática (Vercel + GitHub)', env.service && env.cron ? 'Vercel listo. Comprueba que CRON_SECRET también esté en GitHub (paso 4).' : 'Falta ' + [!env.service && 'SUPABASE_SERVICE_ROLE_KEY', !env.cron && 'CRON_SECRET'].filter(Boolean).join(' y ') + ' en Vercel.'),
       env.meta_token
         ? ok(!!(st.ads && st.ads.name) && !missing.length, 'Meta Ads', st.ads && st.ads.name ? `${st.ads.name} · ${st.ads.currency}${missing.length ? ' · faltan permisos: ' + missing.join(', ') : ''}` : (st.ads && st.ads.error) || '')
@@ -520,24 +520,31 @@
     } }, 'Generar');
     const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 
-    const steps = h('ol', { class: 'mk-steps' },
-      h('li', {}, h('b', {}, 'Supabase: crear las tablas. '), 'SQL Editor → pega el contenido de ', link('https://raw.githubusercontent.com/davidcastrosanchez1/beats2me/main/supabase/marketing.sql', 'supabase/marketing.sql'), ' → Run. (Si ya lo hiciste, vuelve a ejecutarlo: añade la tabla del token.)'),
-      h('li', {}, h('b', {}, 'Meta: crear la app y el token de Instagram (una sola vez). '),
-        h('ol', {},
-          h('li', {}, 'En ', link('https://developers.facebook.com/apps', 'developers.facebook.com/apps'), ' → «Crear app» → nombre «Beats2me Panel» → caso de uso «Administrar mensajes y contenido en Instagram». Si pregunta por un portafolio, elige «No quiero conectar un portafolio».'),
-          h('li', {}, 'En la app: Casos de uso → «API de Instagram» → Personalizar → «Configuración de la API con inicio de sesión de Instagram» (Instagram business login).'),
-          h('li', {}, 'En «Permisos», confirma que estén ', h('code', {}, 'instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights'), '.'),
-          h('li', {}, 'Paso «Generar tokens de acceso» → «Agregar cuenta» → inicia sesión con @beats2me y acepta. Si pide un tester: Roles de la app → Roles → «Evaluador de Instagram» → @beats2me, y acepta la invitación en Instagram (Configuración → Apps y sitios web → Invitaciones de evaluador).'),
-          h('li', {}, 'Pulsa «Generar token» junto a @beats2me y copia el token (empieza por IG…). No lo pegues en ningún chat, solo en Vercel.'))),
+    const cronSteps = [
       h('li', {}, h('b', {}, 'Vercel: guardar las claves. '), link('https://vercel.com/dashboard', 'Vercel'), ' → proyecto beats2me → Settings → Environment Variables (Production):',
         h('ul', {},
-          h('li', {}, h('code', {}, 'INSTAGRAM_ACCESS_TOKEN'), ' = el token del paso 2. Dura 60 días, pero el panel lo renueva solo cada semana.'),
+          h('li', {}, h('code', {}, 'WINDSOR_API_KEY'), ' = la clave del paso 2.'),
           h('li', {}, h('code', {}, 'SUPABASE_SERVICE_ROLE_KEY'), ' = Supabase → Project Settings → API Keys → clave secreta (secret / service_role). Solo vive en Vercel, nunca en la web.'),
           h('li', {}, h('code', {}, 'CRON_SECRET'), ' = una contraseña larga. Genérala aquí: ', h('span', { class: 'linkbox', style: 'margin-top:6px' }, secretOut, gen))),
         'Después: Deployments → el último → «⋯» → «Redeploy» para que tome las claves.'),
       h('li', {}, h('b', {}, 'GitHub: activar la publicación automática. '), link('https://github.com/davidcastrosanchez1/beats2me/settings/secrets/actions/new', 'GitHub → Settings → Secrets → Actions → New secret'),
         ': nombre ', h('code', {}, 'CRON_SECRET'), ', el mismo valor que en Vercel. GitHub revisará cada 15 minutos lo que esté «Programado» y lo publicará.'),
-      h('li', {}, h('b', {}, 'Probar. '), 'Pulsa «Volver a comprobar»: todo debe salir en verde (Meta Ads puede quedar en gris). Luego crea una publicación de prueba y pulsa «Publicar ahora».'));
+      h('li', {}, h('b', {}, 'Probar. '), 'Pulsa «Volver a comprobar»: todo debe salir en verde (Meta Ads puede quedar en gris). Luego crea una publicación de prueba y pulsa «Publicar ahora».')];
+
+    const steps = h('ol', { class: 'mk-steps' },
+      h('li', {}, h('b', {}, 'Supabase: crear las tablas. '), 'SQL Editor → pega el contenido de ', link('https://raw.githubusercontent.com/davidcastrosanchez1/beats2me/main/supabase/marketing.sql', 'supabase/marketing.sql'), ' → Run. (Si ya lo hiciste, no hace falta repetirlo.)'),
+      h('li', {}, h('b', {}, 'Windsor.ai: clave y permiso para publicar. '),
+        h('ol', {},
+          h('li', {}, 'En ', link('https://onboard.windsor.ai/app/team-management', 'Windsor → Settings → API Access'), ' copia tu ', h('b', {}, 'API key'), '. No la pegues en ningún chat, solo en Vercel.'),
+          h('li', {}, 'En esa misma sección activa ', h('b', {}, '«Enable write actions for Claude, ChatGPT & API»'), ': sin eso, el panel puede leer pero no publicar.'),
+          h('li', {}, 'Comprueba en Windsor que la cuenta de Instagram @beats2me sigue conectada. El plan gratuito permite 1 fuente; si quieres más fuentes (Google Ads, etc.) hace falta un plan de pago.'))),
+      ...cronSteps);
+
+    const igAppGuide = h('details', { class: 'card' }, h('summary', { style: 'cursor:pointer;font-weight:800' }, 'Alternativa: app propia de Instagram (requiere portafolio de Meta sin restricciones)'),
+      h('ol', { class: 'mk-steps' },
+        h('li', {}, 'En ', link('https://developers.facebook.com/apps', 'developers.facebook.com/apps'), ' crea una app con el caso de uso «Administrar mensajes y contenido en Instagram» y vincúlala a un portafolio.'),
+        h('li', {}, 'Instagram API → «API setup with Unified login» → «Generate access tokens» → agrega @beats2me y genera el token (permisos ', h('code', {}, 'instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights'), ').'),
+        h('li', {}, 'Guárdalo en Vercel como ', h('code', {}, 'INSTAGRAM_ACCESS_TOKEN'), ' y vuelve a desplegar. Tiene prioridad sobre Windsor y el panel lo renueva solo cada semana.')));
 
     const adsGuide = h('details', { class: 'card' }, h('summary', { style: 'cursor:pointer;font-weight:800' }, 'Meta Ads: cuando Meta habilite la publicidad'),
       h('p', { class: 'muted' }, 'Requiere un portafolio de Meta sin restricciones. En Configuración del negocio → Usuarios del sistema: crea «Beats2me Panel» (Administrador), asígnale la Página, @beats2me y la cuenta publicitaria con control total, y genera un token sin caducidad con estos permisos:'),
@@ -546,8 +553,8 @@
 
     return [h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Estado'), checks,
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: rerender }, 'Volver a comprobar')),
-      h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Cómo conectar Instagram (≈15 minutos, sin Facebook Ads)'), steps),
-      adsGuide];
+      h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Cómo conectar Instagram con Windsor.ai (≈10 minutos, sin portafolio de Meta)'), steps),
+      igAppGuide, adsGuide];
   }
 
   window.B2MMarketing = { init(ctx) { sb = ctx.sb; }, render };
