@@ -201,6 +201,51 @@
   }
 
   // ---------- Calendario ----------
+  // ---------- Campañas listas para cargar (assets/campanas/<id>/campana.json, ver herramientas/exportar_campana.py) ----------
+  const PACKS = ['artistas'];
+  const packTag = id => `[campaña:${id}]`;
+  const nextMonday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return d; };
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  function packCard(id) {
+    const box = h('div');
+    if (posts.some(p => (p.notes || '').includes(packTag(id)))) return box;
+    fetch(`/assets/campanas/${id}/campana.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(pack => {
+      if (!pack) return;
+      const start = h('input', { type: 'date', value: ymd(nextMonday()), style: 'width:auto' });
+      const when = it => { const [y, m, d] = start.value.split('-').map(Number); const [hh, mm] = it.time.split(':').map(Number); return new Date(y, m - 1, d + it.day, hh, mm); };
+      const list = h('ul', { class: 'mk-pack-list' });
+      const paint = () => list.replaceChildren(...pack.items.filter(it => it.kind === 'post').map(it =>
+        h('li', {}, h('b', {}, when(it).toLocaleDateString('es-CR', { weekday: 'short', day: 'numeric', month: 'short' })), ' · ', it.title.replace(/^.*?· /, ''))));
+      start.addEventListener('change', paint); paint();
+      const msg = h('p', { class: 'status-msg' });
+      const go = h('button', { class: 'btn btn-gold', type: 'button', onclick: async () => {
+        if (!start.value) return;
+        go.disabled = true;
+        try {
+          for (const [i, it] of pack.items.entries()) {
+            msg.className = 'status-msg ok'; msg.textContent = `Cargando ${i + 1}/${pack.items.length}: ${it.title}…`;
+            const blob = await (await fetch(`/assets/campanas/${id}/${it.file}`)).blob();
+            const path = `posts/campana-${id}/${Date.now()}-${it.file}`;
+            const up = await sb.storage.from('marketing').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+            if (up.error) throw new Error(up.error.message);
+            const url = sb.storage.from('marketing').getPublicUrl(path).data.publicUrl;
+            const { error } = await sb.from('mk_posts').insert({ title: it.title, kind: it.kind, status: 'aprobado', campaign: pack.campaign,
+              caption: it.caption || '', media: [{ url, path, type: 'image', w: it.w, h: it.h }], scheduled_at: when(it).toISOString(),
+              notes: [it.notes, packTag(id)].filter(Boolean).join('\n') });
+            if (error) throw new Error(error.message);
+          }
+          msg.textContent = '¡Listo! ✓ ' + pack.items.length + ' publicaciones en el calendario.';
+          setTimeout(rerender, 900);
+        } catch (e) { msg.className = 'status-msg err'; msg.textContent = 'No se pudo terminar: ' + e.message + ' (lo ya cargado quedó en el calendario).'; go.disabled = false; }
+      } }, `Cargar ${pack.items.length} publicaciones`);
+      box.replaceChildren(h('div', { class: 'card mk-pack' },
+        h('h3', { style: 'margin-top:0' }, '📦 ' + pack.name + ' lista para cargar'),
+        h('p', { class: 'muted', style: 'margin-top:0' }, `${pack.items.filter(i => i.kind === 'post').length} posts + ${pack.items.filter(i => i.kind === 'story').length} historias con imagen y texto. ${pack.note} Quedan como «Aprobado» con su fecha: ese día salen en «Para publicar hoy».`),
+        h('label', { class: 'row', style: 'gap:10px' }, 'Empieza el', start), list, h('div', { class: 'row' }, go), msg));
+    }).catch(() => {});
+    return box;
+  }
+
   function viewCalendario() {
     if (!posts) return needSql();
     const list = posts.filter(p => !filterCampaign || p.campaign === filterCampaign);
@@ -209,14 +254,15 @@
         h('button', { type: 'button', 'aria-pressed': String(calView === k), onclick: () => { calView = k; localStorage.setItem('mk.calView', k); rerender(); } }, l))),
       h('select', { style: 'width:auto', onchange: e => { filterCampaign = e.target.value; rerender(); } },
         h('option', { value: '' }, 'Todas las campañas'), CAMPAIGNS.map(c => h('option', { selected: c === filterCampaign }, c))));
-    if (calView === 'mes') return [bar, monthGrid(list)];
+    const packs = PACKS.map(packCard);
+    if (calView === 'mes') return [packs, bar, monthGrid(list)];
     if (calView === 'lista') {
       const box = h('div', { class: 'list' });
       if (!list.length) box.append(h('p', { class: 'muted' }, 'Aún no hay publicaciones.'));
       list.slice().sort((a, b) => String(postDate(b) || b.created_at).localeCompare(String(postDate(a) || a.created_at))).forEach(p => box.append(postRow(p)));
-      return [bar, box];
+      return [packs, bar, box];
     }
-    return [bar, board(list)];
+    return [packs, bar, board(list)];
   }
 
   function board(list) {

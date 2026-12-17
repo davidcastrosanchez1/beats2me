@@ -1,0 +1,118 @@
+{
+ "id": "artistas",
+ "name": "Campaña Artistas",
+ "campaign": "Artistas",
+ "note": "Lunes, miércoles y viernes a las 6:30 p. m. (post) y 6:35 p. m. (historia).",
+ "items": [
+  {
+   "title": "Artistas 1/5 · ¿Necesitas una canción? La tenemos.",
+   "kind": "post",
+   "file": "1-necesitas-una-cancion-post.jpg",
+   "w": 1080,
+   "h": 1350,
+   "day": 0,
+   "time": "18:30",
+   "caption": "¿Necesitas una canción? La tenemos. 🎤\n\nEscoge una de nuestro catálogo de canciones originales o creamos una a la medida de tu voz y tu estilo: para tu próximo sencillo, tu EP o tu primer lanzamiento.\n\nTú pones la historia. Nosotros, la canción.\n\n👉 Cuéntanos tu idea en el enlace de la bio: beats2me.com/artistas\n\n#Beats2me #CantantesCR #MúsicaCostaRica #ArtistasIndependientes #ProducciónMusical #CompositoresCR #NuevaMúsica #EstudioDeGrabación",
+   "notes": null
+  },
+  {
+   "title": "Artistas 1/5 · ¿Necesitas una canción? La tenemos. (historia)",
+   "kind": "story",
+   "file": "1-necesitas-una-cancion-story.jpg",
+   "w": 1080,
+   "h": 1920,
+   "day": 0,
+   "time": "18:35",
+   "caption": "",
+   "notes": "En la app: sticker de enlace «Cuéntanos tu idea» → beats2me.com/artistas."
+  },
+  {
+   "title": "Artistas 2/5 · ¿Ideas o maquetas? Te ayudamos.",
+   "kind": "post",
+   "file": "2-ideas-o-maquetas-post.jpg",
+   "w": 1080,
+   "h": 1350,
+   "day": 2,
+   "time": "18:30",
+   "caption": "¿Tienes un tarareo en notas de voz, una letra a medias o una maqueta guardada hace meses? 🎧\n\nTe ayudamos a terminarla: letra, arreglos, producción, mezcla y master, hasta que suene como la escuchas en tu cabeza.\n\nCuéntanos de ella en el formulario y la escuchamos juntos en la sesión.\n👉 beats2me.com/artistas (enlace en la bio)\n\n#Beats2me #Maqueta #Demo #ProductorMusical #CantantesCR #ArtistasIndependientes #MúsicaCostaRica #Composición",
+   "notes": null
+  },
+  {
+   "title": "Artistas 2/5 · ¿Ideas o maquetas? Te ayudamos. (historia)",
+   "kind": "story",
+   "file": "2-ideas-o-maquetas-story.jpg",
+   "w": 1080,
+   "h": 1920,
+   "day": 2,
+   "time": "18:35",
+   "caption": "",
+   "notes": "En la app: caja de preguntas: «¿Qué maqueta tienes guardada? Cuéntanos 👇» + sticker de enlace «Cuéntanos de tu maqueta»."
+  },
+  {
+   "title": "Artistas 3/5 · Conectamos tu talento",
+   "kind": "post",
+   "file": "3-conectamos-tu-talento-post.jpg",
+   "w": 1080,
+   "h": 1350,
+   "day": 4,
+   "time": "18:30",
+   "caption": "Tu talento + el equipo correcto = tu mejor canción. ✨\n\nEn Beats2me te conectamos con los mejores productores, compositores, músicos y estudios para que tu proyecto suene profesional de principio a fin, sin que tengas que buscarlos uno por uno.\n\n👉 Arma tu equipo: beats2me.com/artistas\n\n#Beats2me #ProductoresMusicales #EstudioDeGrabación #MúsicosCR #CantantesCR #ArtistasIndependientes #MúsicaCostaRica",
+   "notes": null
+  },
+  {
+   "title": "Artistas 3/5 · Conectamos tu talento (historia)",
+   "kind": "story",
+   "file": "3-conectamos-tu-talento-story.jpg",
+   "w": 1080,
+   "h": 1920,
+   "day": 4,
+   "time": "18:35",
+   "caption": "",
+   "notes": "En la app: encuesta «¿Qué te falta para lanzar tu canción? · Producción / Letra» + sticker de enlace."
+  },
+  {
+   "title": "Artistas 4/5 · Así de fácil",
+   "kind": "post",
+   "file": "4-asi-de-facil-post.jpg",
+   "w": 1080,
+   "h": 1350,
+   "day": 7,
+   "time": "18:30",
+   "caption": "Así de fácil es empezar tu canción con Beats2me: 👇\n\n1️⃣ Cuéntanos tu idea (formulario de 2 minutos)\n2️⃣ Sesión de escucha: revisamos tu idea o maqueta contigo\n3️⃣ Creamos tu canción: letra, producción, mezcla y master\n4️⃣ Lánzala en Spotify y todas las plataformas\n\nEl paso 1 está en el enlace de la bio: beats2me.com/artistas\n\n#Beats2me #CantantesCR #LanzaTuMúsica #Spotify #ArtistasIndependientes #ProducciónMusical #MúsicaCostaRica",
+   "notes": null
+  },
+  {
+   "title": "Artistas 4/5 · Así de fácil (historia)",
+   "kind": "story",
+   "file": "4-asi-de-facil-story.jpg",
+   "w": 1080,
+   "h": 1920,
+   "day": 7,
+   "time": "18:35",
+   "caption": "",
+   "notes": "En la app: sticker de enlace «Paso 1»."
+  },
+  {
+   "title": "Artistas 5/5 · Tu próxima canción",
+   "kind": "post",
+   "file": "5-tu-proxima-cancion-post.jpg",
+   "w": 1080,
+   "h": 1350,
+   "day": 9,
+   "time": "18:30",
+   "caption": "Imagina tu nombre aquí. 🎶\n\nTu historia merece sonar así: una canción tuya, producida con calidad profesional y lista para Spotify.\n\nReserva tu sesión de escucha y empecemos hoy.\n👉 beats2me.com/artistas\n\n#Beats2me #TuCanción #CantantesCR #NuevaMúsica #ArtistasIndependientes #MúsicaCostaRica #EstudioDeGrabación",
+   "notes": null
+  },
+  {
+   "title": "Artistas 5/5 · Tu próxima canción (historia)",
+   "kind": "story",
+   "file": "5-tu-proxima-cancion-story.jpg",
+   "w": 1080,
+   "h": 1920,
+   "day": 9,
+   "time": "18:35",
+   "caption": "",
+   "notes": "En la app: sticker de enlace «Reserva tu sesión» + cuenta regresiva opcional si hay fecha de cierre de cupos."
+  }
+ ]
+}

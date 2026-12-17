@@ -107,3 +107,7 @@ body:has(#marketingView:not(.hidden)) .wrap{width:min(1240px,calc(100% - 32px))}
   .mk-ev{font-size:.62rem}
   .mk-3{grid-template-columns:1fr}
 }
+
+.mk-pack{border-color:rgba(215,166,72,.45)}
+.mk-pack-list{margin:6px 0 14px;padding-left:20px;display:grid;gap:4px}
+.mk-pack-list b{color:#f0d394;text-transform:capitalize}
