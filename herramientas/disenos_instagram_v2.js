@@ -9,7 +9,6 @@ const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'marketing/instagram/disenos-v2');
-const TMP = path.join(OUT, '.tmp');
 const f = p => pathToFileURL(path.join(ROOT, p)).href;
 const FOTO = id => f(`marketing/instagram/fotos/p${id}.jpg`);
 const CUT = id => f(`marketing/instagram/fotos/cut${id}.png`);
@@ -30,7 +29,7 @@ body{width:var(--w);height:var(--h);background:#080808;color:#f6f4f1;font-family
 .shade-t{position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,8,8,0) 70%,rgba(8,8,8,.7))}
 .vig{position:absolute;inset:0;box-shadow:inset 0 0 260px 40px rgba(0,0,0,.75)}
 .grain{position:absolute;inset:-50%;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
-.giant{position:absolute;left:0;right:0;font-family:'Bebas Neue';text-transform:uppercase;line-height:.8;text-align:center;letter-spacing:-.01em;white-space:nowrap}
+.giant{position:absolute;left:0;right:0;padding-top:.16em;margin-top:-.16em;font-family:'Bebas Neue';text-transform:uppercase;line-height:.8;text-align:center;letter-spacing:-.01em;white-space:nowrap}
 .gold{background:linear-gradient(135deg,#f6dfa6,#d7a648 45%,#a56a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .outline{color:transparent;-webkit-text-stroke:3px rgba(240,211,148,.85)}
 .top{position:absolute;left:64px;right:64px;top:56px;display:flex;justify-content:space-between;align-items:center;font:400 22px/1 Oswald;letter-spacing:.28em;text-transform:uppercase;color:#e9e4db}
@@ -218,22 +217,27 @@ const navidad = {
 
 const PIECES = [['1-artistas', artistas], ['2-marcas', marcas], ['3-pura-vida', puravida], ['4-proceso', proceso], ['5-navidad', navidad]];
 
-(async () => {
-  fs.mkdirSync(TMP, { recursive: true });
+// Renderiza piezas {nombre: {post, story}} en dir. Lo usan también otras campañas (p. ej. campana_artistas.js).
+async function renderAll(pieces, dir) {
+  const tmp = path.join(dir, '.tmp');
+  fs.mkdirSync(tmp, { recursive: true });
   const browser = await chromium.launch();
-  for (const [name, piece] of PIECES) {
+  for (const [name, piece] of pieces) {
     for (const [kind, w, h] of [['post', 1080, 1350], ['story', 1080, 1920]]) {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
-      const file = path.join(TMP, `${name}-${kind}.html`);
+      const file = path.join(tmp, `${name}-${kind}.html`);
       fs.writeFileSync(file, `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body style="--w:${w}px;--h:${h}px">${piece[kind]}</body></html>`);
       await page.goto(pathToFileURL(file).href);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(300);
-      await page.screenshot({ path: path.join(OUT, `${name}-${kind}.png`) });
+      await page.screenshot({ path: path.join(dir, `${name}-${kind}.png`) });
       await page.close();
       console.log('✓', `${name}-${kind}.png`);
     }
   }
   await browser.close();
-  fs.rmSync(TMP, { recursive: true, force: true });
-})();
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+module.exports = { CSS, ICON, eq, grain, top, layered, player, FOTO, CUT, LOGO, COVER, f, renderAll };
+if (require.main === module) renderAll(PIECES, OUT);
