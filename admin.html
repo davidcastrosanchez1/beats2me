@@ -11,13 +11,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/escucha.css?v=cfb9408308">
+  <link rel="stylesheet" href="/assets/marketing.css?v=7af0534cd3">
 </head>
 <body>
   <div class="wrap">
     <header class="top">
       <a href="/" aria-label="Beats2me, página principal"><img src="/assets/beats2me-logo.png" width="1042" height="501" alt="Beats2me"></a>
       <div class="row">
-        <small>Panel de escucha</small>
+        <small>Panel Beats2me</small>
         <button class="btn btn-ghost hidden" type="button" id="logoutBtn">Salir</button>
       </div>
     </header>
@@ -48,6 +49,7 @@
         <nav class="tabs" aria-label="Secciones del panel">
           <a class="tab" href="#" data-tab="list">Proyectos</a>
           <a class="tab" href="#artistas" data-tab="artists">Artistas <span class="art-badge"></span></a>
+          <a class="tab" href="#marketing" data-tab="marketing">Marketing</a>
         </nav>
         <h1>Proyectos</h1>
         <details class="card" id="newProject">
@@ -67,6 +69,7 @@
         <nav class="tabs" aria-label="Secciones del panel">
           <a class="tab" href="#" data-tab="list">Proyectos</a>
           <a class="tab" href="#artistas" data-tab="artists">Artistas <span class="art-badge"></span></a>
+          <a class="tab" href="#marketing" data-tab="marketing">Marketing</a>
         </nav>
         <h1>Solicitudes de artistas</h1>
         <div class="row" style="margin-bottom:12px">
@@ -84,6 +87,16 @@
         </div>
         <p class="status-msg err" id="artMsg"></p>
         <div class="list" id="artists"></div>
+      </section>
+
+      <!-- Marketing (assets/marketing.js) -->
+      <section id="marketingView" class="hidden">
+        <nav class="tabs" aria-label="Secciones del panel">
+          <a class="tab" href="#" data-tab="list">Proyectos</a>
+          <a class="tab" href="#artistas" data-tab="artists">Artistas <span class="art-badge"></span></a>
+          <a class="tab" href="#marketing" data-tab="marketing">Marketing</a>
+        </nav>
+        <div id="mk"></div>
       </section>
 
       <!-- Detalle -->
@@ -129,6 +142,7 @@
 
   <script src="/assets/supabase-config.js?v=ade3bf8757"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
-  <script src="/assets/admin.js?v=a4522856f0"></script>
+  <script src="/assets/marketing.js?v=631c8868c4"></script>
+  <script src="/assets/admin.js?v=95ff65451b"></script>
 </body>
 </html>

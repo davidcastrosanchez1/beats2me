@@ -4,7 +4,7 @@
   const sb = window.supabase.createClient(CFG.url, CFG.key);
   const SITE = 'https://www.beats2me.com';
   const $ = id => document.getElementById(id);
-  const views = ['loading', 'loginView', 'deniedView', 'listView', 'detailView', 'artistsView'];
+  const views = ['loading', 'loginView', 'deniedView', 'listView', 'detailView', 'artistsView', 'marketingView'];
   const show = v => views.forEach(id => $(id).classList.toggle('hidden', id !== v));
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const fmtDate = iso => iso ? new Date(iso).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -52,6 +52,7 @@
       return show('loginView');
     }
     ready = true;
+    window.B2MMarketing.init({ sb, el });
     await Promise.all([loadProjects(), loadArtists()]);
     route();
   }
@@ -177,8 +178,10 @@
   function route() {
     if (!ready) return;
     const id = location.hash.slice(1);
-    document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', String((id === 'artistas') === (t.dataset.tab === 'artists'))));
+    const tab = id === 'artistas' ? 'artists' : /^marketing(\/|$)/.test(id) ? 'marketing' : 'list';
+    document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
     if (id === 'artistas') return renderArtists();
+    if (tab === 'marketing') { show('marketingView'); return window.B2MMarketing.render(id.split('/')[1] || 'resumen'); }
     const p = projects.find(x => x.id === id);
     if (p) renderDetail(p); else renderList();
   }
