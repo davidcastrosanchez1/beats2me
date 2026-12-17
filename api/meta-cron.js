@@ -2,7 +2,7 @@
 // con «Authorization: Bearer <CRON_SECRET>». Publica lo que está «programado» y cuya hora ya llegó,
 // y termina las publicaciones que quedaron «procesando» (videos).
 const crypto = require('crypto');
-const { sb, send, publishStep } = require('./_lib/meta');
+const { sb, send, publishStep, refreshIgToken, mode } = require('./_lib/meta');
 
 function authorized(req) {
   const secret = process.env.CRON_SECRET || '';
@@ -13,9 +13,10 @@ function authorized(req) {
 
 module.exports = async (req, res) => {
   if (!authorized(req)) return send(res, 401, { error: 'no autorizado' });
-  if (!process.env.META_ACCESS_TOKEN || !process.env.SUPABASE_SERVICE_ROLE_KEY) return send(res, 503, { error: 'Faltan META_ACCESS_TOKEN o SUPABASE_SERVICE_ROLE_KEY en Vercel' });
+  if (!mode() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return send(res, 503, { error: 'Faltan INSTAGRAM_ACCESS_TOKEN (o META_ACCESS_TOKEN) o SUPABASE_SERVICE_ROLE_KEY en Vercel' });
   const now = new Date().toISOString();
   try {
+    const token = await refreshIgToken().catch(e => ({ refreshed: false, error: e.message }));
     const or = encodeURIComponent(`(and(status.eq.programado,scheduled_at.lte."${now}"),status.eq.procesando)`);
     const due = await sb(`mk_posts?select=*&or=${or}&order=scheduled_at.asc&limit=5`, { service: true });
     const results = [];
@@ -24,7 +25,7 @@ module.exports = async (req, res) => {
       const r = await publishStep(post, save, { wait: 5, gap: 2500 });
       results.push({ id: post.id, title: post.title, ...r });
     }
-    return send(res, 200, { at: now, checked: due.length, results });
+    return send(res, 200, { at: now, token, checked: due.length, results });
   } catch (e) {
     return send(res, 502, { error: e.message });
   }

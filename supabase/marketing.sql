@@ -68,3 +68,14 @@ create policy "admin lee contactos" on public.leads
 drop policy if exists "admin marca contactos" on public.leads;
 create policy "admin marca contactos" on public.leads
   for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- Token de Instagram renovado automáticamente (solo lo lee el servidor) ----------
+-- Sin permisos para anon ni authenticated: solo la clave secreta de Supabase (funciones de Vercel) lo usa.
+create table if not exists public.mk_secrets (
+  name       text primary key,
+  value      text not null,
+  seed       text,
+  updated_at timestamptz not null default now()
+);
+alter table public.mk_secrets enable row level security;
+revoke all on table public.mk_secrets from anon, authenticated;

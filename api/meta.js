@@ -1,40 +1,47 @@
 // API privada de la pestaña Marketing de /admin. Solo responde a admins con sesión iniciada (JWT de Supabase).
 // GET  ?action=status | instagram | ads&preset=last_7d
 // POST { action: 'publish', id } | { action: 'campaign', id, status: 'ACTIVE' | 'PAUSED' }
-const { graph, graphSoft, sb, send, requireAdmin, publishStep, IG_ID, AD_ACCOUNT } = require('./_lib/meta');
+const { graph, ig, soft, sb, send, requireAdmin, publishStep, mode, AD_ACCOUNT } = require('./_lib/meta');
 
 const PRESETS = ['today', 'yesterday', 'last_7d', 'last_14d', 'last_30d', 'this_month', 'last_month', 'maximum'];
 const INSIGHT_FIELDS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,cpm,actions,cost_per_action_type';
+const errOf = p => p.catch(e => ({ error: e.message }));
 
 async function status() {
+  const m = mode();
   const out = {
+    mode: m,
     env: {
-      token: !!process.env.META_ACCESS_TOKEN,
+      token: !!m,
+      instagram_token: !!process.env.INSTAGRAM_ACCESS_TOKEN,
+      meta_token: !!process.env.META_ACCESS_TOKEN,
       service: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
       cron: !!process.env.CRON_SECRET,
     },
-    ig_id: IG_ID, ad_account: AD_ACCOUNT,
+    ad_account: AD_ACCOUNT,
   };
-  if (!out.env.token) return out;
-  const [me, perms, ig, ads] = await Promise.all([
-    graph('/me', { fields: 'id,name' }).catch(e => ({ error: e.message })),
-    graphSoft('/me/permissions'),
-    graph('/' + IG_ID, { fields: 'username,followers_count,media_count' }).catch(e => ({ error: e.message })),
-    graph('/act_' + AD_ACCOUNT, { fields: 'name,currency,account_status,timezone_name' }).catch(e => ({ error: e.message })),
+  if (!m) return out;
+  const [profile, me, perms, ads] = await Promise.all([
+    errOf(ig('/{ig}', { fields: 'username,followers_count,media_count' })),
+    m === 'facebook' ? errOf(graph('/me', { fields: 'id,name' })) : null,
+    m === 'facebook' ? soft(graph('/me/permissions')) : null,
+    m === 'facebook' ? errOf(graph('/act_' + AD_ACCOUNT, { fields: 'name,currency,account_status,timezone_name' })) : null,
   ]);
-  out.me = me; out.ig = ig; out.ads = ads;
+  out.ig = profile; out.me = me; out.ads = ads;
   if (perms && perms.data) out.permissions = perms.data.filter(p => p.status === 'granted').map(p => p.permission);
   return out;
 }
 
 async function instagram() {
+  const fields = 'username,name,followers_count,follows_count,media_count,profile_picture_url' + (mode() === 'facebook' ? ',biography,website' : '');
+  const now = Math.floor(Date.now() / 1000);
   const [profile, media, insights] = await Promise.all([
-    graph('/' + IG_ID, { fields: 'username,name,biography,website,followers_count,follows_count,media_count,profile_picture_url' }),
-    graph(`/${IG_ID}/media`, { fields: 'id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count', limit: '12' }),
-    graphSoft(`/${IG_ID}/insights`, { metric: 'reach,profile_views,accounts_engaged,total_interactions,website_clicks', period: 'day', metric_type: 'total_value', since: String(Math.floor(Date.now() / 1000) - 28 * 86400), until: String(Math.floor(Date.now() / 1000)) }),
+    ig('/{ig}', { fields }),
+    ig('/{ig}/media', { fields: 'id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count', limit: '12' }),
+    soft(ig('/{ig}/insights', { metric: 'reach,profile_views,accounts_engaged,total_interactions,website_clicks', period: 'day', metric_type: 'total_value', since: String(now - 28 * 86400), until: String(now) })),
   ]);
   const items = await Promise.all((media.data || []).map(async m => {
-    const ins = await graphSoft(`/${m.id}/insights`, { metric: 'reach,saved,shares,views' });
+    const ins = await soft(ig(`/${m.id}/insights`, { metric: 'reach,saved,shares,views' }));
     const val = {};
     ((ins && ins.data) || []).forEach(x => { val[x.name] = x.values ? x.values[0].value : (x.total_value || {}).value; });
     return { ...m, insights: val };
@@ -90,6 +97,6 @@ module.exports = async (req, res) => {
     }
     return send(res, 400, { error: 'Acción no válida' });
   } catch (e) {
-    return send(res, e.code === 'no_token' ? 503 : 502, { error: e.message, code: e.code || null });
+    return send(res, ['no_token', 'no_ads'].includes(e.code) ? 503 : 502, { error: e.message, code: e.code || null });
   }
 };
