@@ -13,7 +13,7 @@ function authorized(req) {
 
 module.exports = async (req, res) => {
   if (!authorized(req)) return send(res, 401, { error: 'no autorizado' });
-  if (!mode() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return send(res, 503, { error: 'Faltan INSTAGRAM_ACCESS_TOKEN (o META_ACCESS_TOKEN) o SUPABASE_SERVICE_ROLE_KEY en Vercel' });
+  if (!mode() || !process.env.SUPABASE_SERVICE_ROLE_KEY) return send(res, 503, { error: 'Falta la conexión de Instagram (WINDSOR_API_KEY, INSTAGRAM_ACCESS_TOKEN o META_ACCESS_TOKEN) o SUPABASE_SERVICE_ROLE_KEY en Vercel' });
   const now = new Date().toISOString();
   try {
     const token = await refreshIgToken().catch(e => ({ refreshed: false, error: e.message }));
