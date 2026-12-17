@@ -101,13 +101,13 @@
   // ---------- Resumen ----------
   async function viewResumen() {
     const since30 = new Date(Date.now() - 30 * 86400e3).toISOString();
-    const [st, , artists, leads, adsData] = await Promise.all([
+    const [st, , artists, leads] = await Promise.all([
       getStatus(),
       loadPosts(),
       sb.from('artist_requests').select('id', { count: 'exact', head: true }).gte('created_at', since30),
       sb.from('leads').select('id', { count: 'exact', head: true }).gte('created_at', since30),
-      api('ads', { query: '&preset=last_7d' }).catch(() => null),
     ]);
+    const adsData = st && st.env && st.env.meta_token ? await api('ads', { query: '&preset=last_7d' }).catch(() => null) : null;
     const out = [];
     const banner = connBanner(st); if (banner) out.push(banner);
     if (!posts) out.push(needSql());
@@ -121,7 +121,7 @@
       kpi('Programadas 7 días', String(list.filter(p => p.status === 'programado' && p.scheduled_at && new Date(p.scheduled_at) <= week && new Date(p.scheduled_at) >= now).length)),
       kpi('Ideas y borradores', String(list.filter(p => ['idea', 'borrador'].includes(p.status)).length)),
       kpi('Publicadas este mes', String(thisMonth.length)),
-      kpi('Gasto en anuncios 7 días', adsData && adsData.totals ? money(adsData.totals.spend, cur) : adsData ? money(0, cur) : '—'),
+      kpi('Gasto en anuncios 7 días', adsData && adsData.totals ? money(adsData.totals.spend, cur) : adsData ? money(0, cur) : '—', adsData ? null : 'Meta Ads sin conectar'),
       kpi('Solicitudes artistas 30 días', artists.error ? '—' : String(artists.count), h('a', { href: '#artistas' }, 'Ver →')),
       kpi('Contactos web 30 días', leads.error ? '—' : String(leads.count)),
     ));
@@ -453,7 +453,11 @@
     const presetSel = h('select', { style: 'width:auto', onchange: e => { adsPreset = e.target.value; rerender(); } },
       Object.entries(PRESETS).map(([k, l]) => h('option', { value: k, selected: k === adsPreset }, l)));
     let d;
-    try { d = await api('ads', { query: '&preset=' + adsPreset }); } catch (e) { return [notice('No se pudieron leer los anuncios: ' + e.message, 'err'), h('a', { class: 'btn btn-ghost', href: '#marketing/conexion' }, 'Revisar conexión →')]; }
+    try { d = await api('ads', { query: '&preset=' + adsPreset }); } catch (e) {
+      if (e.status === 503) return [notice('Meta Ads no está conectado. Tu cuenta publicitaria está restringida por Meta; cuando la habiliten, se conecta en la pestaña Conexión. Mientras tanto, el calendario y la publicación en Instagram funcionan con normalidad.', 'warn'),
+        h('a', { class: 'btn btn-ghost', href: 'https://www.facebook.com/accountquality', target: '_blank', rel: 'noopener' }, 'Ver estado de la cuenta en Meta ↗')];
+      return [notice('No se pudieron leer los anuncios: ' + e.message, 'err'), h('a', { class: 'btn btn-ghost', href: '#marketing/conexion' }, 'Revisar conexión →')];
+    }
     const cur = d.account.currency, t = d.totals || {};
     const manager = 'https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=' + (d.account.id || '').replace('act_', '');
     const leads = actionVal(t, LEAD), msgs = actionVal(t, MSG);
@@ -493,17 +497,19 @@
   // ---------- Conexión ----------
   async function viewConexion() {
     const [st] = await Promise.all([getStatus(true), loadPosts()]);
-    const ok = (good, label, detail) => h('li', { class: good ? 'ok' : 'no' }, h('b', {}, (good ? '✓ ' : '✗ ') + label), detail ? h('span', {}, detail) : null);
+    const ok = (good, label, detail, optional) => h('li', { class: good ? 'ok' : optional ? 'opt' : 'no' }, h('b', {}, (good ? '✓ ' : optional ? '○ ' : '✗ ') + label), detail ? h('span', {}, detail) : null);
     const env = (st && st.env) || {};
     const perms = st.permissions || [];
     const missing = REQUIRED_PERMS.filter(x => !perms.includes(x));
+    const igOk = !!(st.ig && st.ig.username);
     const checks = h('ul', { class: 'mk-checks' },
       ok(!!posts, 'Base de datos de Marketing (Supabase)', posts ? 'Tablas y archivos listos.' : 'Ejecuta supabase/marketing.sql en Supabase → SQL Editor.'),
-      ok(!!env.token, 'Token de Meta en Vercel (META_ACCESS_TOKEN)', env.token ? (st.me && st.me.name ? 'Conectado como ' + st.me.name : (st.me && st.me.error) || '') : 'Falta: sigue el paso 2 de abajo.'),
-      ok(!!(st.ig && st.ig.username), 'Instagram', st.ig ? (st.ig.username ? '@' + st.ig.username + ' · ' + num(st.ig.followers_count) + ' seguidores' : st.ig.error) : 'Sin token.'),
-      ok(!!(st.ads && st.ads.name), 'Cuenta publicitaria', st.ads ? (st.ads.name ? `${st.ads.name} · ${st.ads.currency} · ${st.ads.timezone_name}` : st.ads.error) : 'Sin token.'),
-      ok(env.token && perms.length > 0 && !missing.length, 'Permisos del token', !env.token ? 'Sin token.' : perms.length ? (missing.length ? 'Faltan: ' + missing.join(', ') : 'Todos los necesarios.') : 'No se pudieron leer los permisos.'),
-      ok(env.service && env.cron, 'Publicación automática (Vercel + GitHub)', env.service && env.cron ? 'Vercel listo. Comprueba que CRON_SECRET también esté en GitHub (paso 4).' : 'Falta ' + [!env.service && 'SUPABASE_SERVICE_ROLE_KEY', !env.cron && 'CRON_SECRET'].filter(Boolean).join(' y ') + ' en Vercel.'));
+      ok(igOk, 'Instagram', !env.token ? 'Falta INSTAGRAM_ACCESS_TOKEN en Vercel: sigue la guía de abajo.'
+        : igOk ? `@${st.ig.username} · ${num(st.ig.followers_count)} seguidores · ${st.mode === 'facebook' ? 'vía portafolio de Meta' : 'vía inicio de sesión de Instagram'}` : (st.ig && st.ig.error) || ''),
+      ok(env.service && env.cron, 'Publicación automática (Vercel + GitHub)', env.service && env.cron ? 'Vercel listo. Comprueba que CRON_SECRET también esté en GitHub (paso 4).' : 'Falta ' + [!env.service && 'SUPABASE_SERVICE_ROLE_KEY', !env.cron && 'CRON_SECRET'].filter(Boolean).join(' y ') + ' en Vercel.'),
+      env.meta_token
+        ? ok(!!(st.ads && st.ads.name) && !missing.length, 'Meta Ads', st.ads && st.ads.name ? `${st.ads.name} · ${st.ads.currency}${missing.length ? ' · faltan permisos: ' + missing.join(', ') : ''}` : (st.ads && st.ads.error) || '')
+        : ok(false, 'Meta Ads (opcional)', 'Sin conectar: la cuenta publicitaria está restringida por Meta. El resto del panel funciona igual.', true));
     if (st.error) checks.prepend(h('li', { class: 'no' }, h('b', {}, '✗ API del panel'), h('span', {}, st.error)));
 
     const secretOut = h('input', { readonly: true, placeholder: 'Pulsa «Generar» y copia el valor' });
@@ -512,29 +518,36 @@
       secretOut.value = Array.from(a, b => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join('');
       secretOut.select();
     } }, 'Generar');
+    const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
 
     const steps = h('ol', { class: 'mk-steps' },
-      h('li', {}, h('b', {}, 'Supabase: crear las tablas. '), 'Supabase → SQL Editor → New query → pega el archivo ', h('code', {}, 'supabase/marketing.sql'), ' → Run.'),
-      h('li', {}, h('b', {}, 'Meta: crear el token (una sola vez). '),
+      h('li', {}, h('b', {}, 'Supabase: crear las tablas. '), 'SQL Editor → pega el contenido de ', link('https://raw.githubusercontent.com/davidcastrosanchez1/beats2me/main/supabase/marketing.sql', 'supabase/marketing.sql'), ' → Run. (Si ya lo hiciste, vuelve a ejecutarlo: añade la tabla del token.)'),
+      h('li', {}, h('b', {}, 'Meta: crear la app y el token de Instagram (una sola vez). '),
         h('ol', {},
-          h('li', {}, 'En ', h('a', { href: 'https://developers.facebook.com/apps', target: '_blank', rel: 'noopener' }, 'developers.facebook.com/apps'), ' crea una app de tipo «Empresa» vinculada a tu portafolio de Beats2me.'),
-          h('li', {}, 'En ', h('a', { href: 'https://business.facebook.com/settings/system-users', target: '_blank', rel: 'noopener' }, 'Configuración del negocio → Usuarios del sistema'), ' crea un usuario del sistema «Beats2me Panel» con rol Administrador.'),
-          h('li', {}, '«Asignar activos»: la Página de Facebook, la cuenta de Instagram @beats2me y la cuenta publicitaria, con control total.'),
-          h('li', {}, '«Generar token»: elige la app, caducidad «Nunca» y marca estos permisos: ', h('code', {}, REQUIRED_PERMS.join(', ')), '.'),
-          h('li', {}, 'Copia el token: no lo pegues en ningún chat, solo en Vercel (paso 3).'))),
-      h('li', {}, h('b', {}, 'Vercel: guardar las claves. '), h('a', { href: 'https://vercel.com/dashboard', target: '_blank', rel: 'noopener' }, 'Vercel'), ' → proyecto beats2me → Settings → Environment Variables (Production):',
+          h('li', {}, 'En ', link('https://developers.facebook.com/apps', 'developers.facebook.com/apps'), ' → «Crear app» → nombre «Beats2me Panel» → caso de uso «Administrar mensajes y contenido en Instagram». Si pregunta por un portafolio, elige «No quiero conectar un portafolio».'),
+          h('li', {}, 'En la app: Casos de uso → «API de Instagram» → Personalizar → «Configuración de la API con inicio de sesión de Instagram» (Instagram business login).'),
+          h('li', {}, 'En «Permisos», confirma que estén ', h('code', {}, 'instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights'), '.'),
+          h('li', {}, 'Paso «Generar tokens de acceso» → «Agregar cuenta» → inicia sesión con @beats2me y acepta. Si pide un tester: Roles de la app → Roles → «Evaluador de Instagram» → @beats2me, y acepta la invitación en Instagram (Configuración → Apps y sitios web → Invitaciones de evaluador).'),
+          h('li', {}, 'Pulsa «Generar token» junto a @beats2me y copia el token (empieza por IG…). No lo pegues en ningún chat, solo en Vercel.'))),
+      h('li', {}, h('b', {}, 'Vercel: guardar las claves. '), link('https://vercel.com/dashboard', 'Vercel'), ' → proyecto beats2me → Settings → Environment Variables (Production):',
         h('ul', {},
-          h('li', {}, h('code', {}, 'META_ACCESS_TOKEN'), ' = el token del paso 2.'),
+          h('li', {}, h('code', {}, 'INSTAGRAM_ACCESS_TOKEN'), ' = el token del paso 2. Dura 60 días, pero el panel lo renueva solo cada semana.'),
           h('li', {}, h('code', {}, 'SUPABASE_SERVICE_ROLE_KEY'), ' = Supabase → Project Settings → API Keys → clave secreta (secret / service_role). Solo vive en Vercel, nunca en la web.'),
           h('li', {}, h('code', {}, 'CRON_SECRET'), ' = una contraseña larga. Genérala aquí: ', h('span', { class: 'linkbox', style: 'margin-top:6px' }, secretOut, gen))),
-        'Después: Deployments → el último → «Redeploy» para que tome las claves.'),
-      h('li', {}, h('b', {}, 'GitHub: activar la publicación automática. '), h('a', { href: 'https://github.com/davidcastrosanchez1/beats2me/settings/secrets/actions/new', target: '_blank', rel: 'noopener' }, 'GitHub → Settings → Secrets → Actions → New secret'),
+        'Después: Deployments → el último → «⋯» → «Redeploy» para que tome las claves.'),
+      h('li', {}, h('b', {}, 'GitHub: activar la publicación automática. '), link('https://github.com/davidcastrosanchez1/beats2me/settings/secrets/actions/new', 'GitHub → Settings → Secrets → Actions → New secret'),
         ': nombre ', h('code', {}, 'CRON_SECRET'), ', el mismo valor que en Vercel. GitHub revisará cada 15 minutos lo que esté «Programado» y lo publicará.'),
-      h('li', {}, h('b', {}, 'Probar. '), 'Vuelve a esta pestaña: todo debe salir en verde. Luego crea una publicación de prueba y pulsa «Publicar ahora».'));
+      h('li', {}, h('b', {}, 'Probar. '), 'Pulsa «Volver a comprobar»: todo debe salir en verde (Meta Ads puede quedar en gris). Luego crea una publicación de prueba y pulsa «Publicar ahora».'));
+
+    const adsGuide = h('details', { class: 'card' }, h('summary', { style: 'cursor:pointer;font-weight:800' }, 'Meta Ads: cuando Meta habilite la publicidad'),
+      h('p', { class: 'muted' }, 'Requiere un portafolio de Meta sin restricciones. En Configuración del negocio → Usuarios del sistema: crea «Beats2me Panel» (Administrador), asígnale la Página, @beats2me y la cuenta publicitaria con control total, y genera un token sin caducidad con estos permisos:'),
+      h('p', {}, h('code', {}, REQUIRED_PERMS.join(', '))),
+      h('p', { class: 'muted' }, 'Guárdalo en Vercel como META_ACCESS_TOKEN (y META_AD_ACCOUNT_ID si la cuenta de anuncios es nueva) y vuelve a desplegar. Con ese token el panel usa el portafolio para todo: Instagram y anuncios.'));
 
     return [h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Estado'), checks,
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: rerender }, 'Volver a comprobar')),
-      h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Cómo conectar todo (≈20 minutos)'), steps)];
+      h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Cómo conectar Instagram (≈15 minutos, sin Facebook Ads)'), steps),
+      adsGuide];
   }
 
   window.B2MMarketing = { init(ctx) { sb = ctx.sb; }, render };
