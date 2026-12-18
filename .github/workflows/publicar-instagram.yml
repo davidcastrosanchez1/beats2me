@@ -1,0 +1,32 @@
+# Publica en Instagram lo que está «Programado» en /admin → Marketing cuando llega su hora.
+# Necesita el secreto CRON_SECRET en GitHub (Settings → Secrets and variables → Actions),
+# con el mismo valor que la variable CRON_SECRET de Vercel. Sin él, no hace nada.
+name: Publicar en Instagram
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-instagram
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publicar lo programado
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Falta el secreto CRON_SECRET en GitHub: no se publica nada."
+            exit 0
+          fi
+          curl -fsS --max-time 240 -X POST "https://www.beats2me.com/api/meta-cron" \
+            -H "Authorization: Bearer $CRON_SECRET"
+          echo
