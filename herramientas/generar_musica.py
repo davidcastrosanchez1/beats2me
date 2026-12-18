@@ -127,7 +127,7 @@ HEAD = """<!doctype html>
 
 FOOT = """  </main>
   <footer class="container">
-    <span>© Beats2me · Música + Innovación</span>
+    <span>© 2026 Beats2me. Todos los derechos reservados.</span>
     <a href="/es">beats2me.com</a>
   </footer>
 </body>
