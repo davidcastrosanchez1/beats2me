@@ -11,7 +11,7 @@
     ['tropical', 'Tropical / fusión', 'Tropical / fusion'], ['rnb', 'R&B / soul', 'R&B / soul'], ['electronica', 'Electrónica', 'Electronic'], ['otro', 'Otro', 'Other']
   ];
   const EN = {
-    skip: 'Skip to content', navMusic: 'Music', eyebrow: 'For artists', title: 'Your next song starts with a listening session.',
+    skip: 'Skip to content', copy: '© 2026 Beats2me. All rights reserved.', navMusic: 'Music', eyebrow: 'For artists', title: 'Your next song starts with a listening session.',
     lead: 'Tell us who you are and what you are looking for. We review your profile, book a session and show you songs or ideas made for your voice.',
     s1: 'Fill in the form', s2: 'Book your session', s3: 'Listen and comment in the Portal', formTitle: 'Artist form',
     st1: 'Who are you?', artistName: 'Artist name *', contactName: 'Your name', email: 'Email *', whatsapp: 'WhatsApp', country: 'Country',
