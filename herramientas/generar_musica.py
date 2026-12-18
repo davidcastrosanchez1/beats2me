@@ -294,16 +294,51 @@ def pagina_indice():
     return out + FOOT
 
 
+def _archivo_de(url):
+    """Archivo HTML que sirve cada URL limpia."""
+    if url == "/":
+        return ROOT / "index.html"
+    ruta = ROOT / url.strip("/")
+    return ruta / "index.html" if (ruta / "index.html").exists() else ruta.with_suffix(".html")
+
+
+def _lastmod(archivo):
+    """Fecha real del último cambio: hoy si el archivo tiene cambios sin guardar en git,
+    si no, la fecha del último commit que lo modificó."""
+    import subprocess
+    from datetime import date
+    rel = str(archivo.relative_to(ROOT))
+    try:
+        sucio = subprocess.run(["git", "status", "--porcelain", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        if not sucio:
+            fecha = subprocess.run(["git", "log", "-1", "--format=%cs", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+            if fecha:
+                return fecha
+    except OSError:
+        pass
+    return date.today().isoformat()
+
+
+# Pares de idioma (inglés, español) para las etiquetas hreflang del sitemap.
+PARES_IDIOMA = [("/", "/es"), ("/faq", "/es/faq")]
+
+
 def actualizar_sitemap():
     urls = [("/", "1.0"), ("/es", "0.9"), ("/faq", "0.7"), ("/es/faq", "0.7"), ("/artistas", "0.8"), ("/musica", "0.8")] + [(f"/musica/{c['slug']}", "0.7") for c in CANCIONES]
-    from datetime import date
-    hoy = date.today().isoformat()
+    alternos = {}
+    for en, es in PARES_IDIOMA:
+        enlaces = (f'    <xhtml:link rel="alternate" hreflang="en" href="{SITE}{en}"/>\n'
+                   f'    <xhtml:link rel="alternate" hreflang="es" href="{SITE}{es}"/>\n'
+                   f'    <xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{en}"/>\n')
+        alternos[en] = alternos[es] = enlaces
     filas = "\n".join(
-        f"  <url>\n    <loc>{SITE}{u if u != '/' else '/'}</loc>\n    <lastmod>{hoy}</lastmod>\n    <priority>{p}</priority>\n  </url>"
+        f"  <url>\n    <loc>{SITE}{u}</loc>\n{alternos.get(u, '')}    <lastmod>{_lastmod(_archivo_de(u))}</lastmod>\n    <priority>{p}</priority>\n  </url>"
         for u, p in urls
     )
     (ROOT / "sitemap.xml").write_text(
-        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{filas}\n</urlset>\n',
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        f"{filas}\n</urlset>\n",
         encoding="utf-8",
     )
 
@@ -314,5 +349,9 @@ if __name__ == "__main__":
     (ROOT / "musica.html").write_text(pagina_indice(), encoding="utf-8")
     for c in CANCIONES:
         (carpeta / f"{c['slug']}.html").write_text(pagina_cancion(c), encoding="utf-8")
+    # Versiona CSS/JS antes del sitemap para que las páginas sin cambios reales conserven su fecha.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("version_assets", ROOT / "herramientas" / "version_assets.py")
+    va = importlib.util.module_from_spec(spec); spec.loader.exec_module(va); va.main()
     actualizar_sitemap()
     print("Páginas generadas:", 1 + len(CANCIONES))
